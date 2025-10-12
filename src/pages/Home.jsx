@@ -1,22 +1,27 @@
-import React from 'react';
-import  Carousel  from "../components/Carousel";
-import Categories from '../components/Categories';
-import TrendingProducts from '../components/ProductList';
-import Babycare from "../components/Babycare";
-import Healthsection from "../components/Healthsection";
+import React, { useEffect, useState } from 'react';
+
+// 1. IMPORT YOUR COMPONENTS AND THE API SERVICE
+import ModernHero from "../components/ModernHero";
+import PopularCategories from "../components/PopularCategories";
 import Homebanner from "../components/Homebanner";
+import PromotionalBanners from "../components/PromotionalBanners";
+import DailyProducts from "../components/DailyProducts";
 
 const Home = () => {
-  return (
-    <>
-      <Carousel/>
-      <Categories />
-      <TrendingProducts />
-      <Homebanner />
-      <Babycare />
-      <Healthsection />
-    </>
-  )
-}
+  // Scroll to top when component mounts (e.g., after login redirect)
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
-export default Home
+  return (
+    <div className="modern-home-page">
+      <ModernHero />
+      <PopularCategories />
+      <Homebanner />
+      <PromotionalBanners />
+      <DailyProducts />
+    </div>
+  );
+};
+
+export default Home;

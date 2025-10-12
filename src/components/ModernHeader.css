@@ -1,0 +1,418 @@
+/* Modern Header Styles - Clean Pill Design */
+
+.modern-header {
+  background: #F8FAFC;
+  padding: 20px 0;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  transition: all 0.3s ease;
+}
+
+.header-pill-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  justify-content: center;
+}
+
+.header-pill {
+  background: white;
+  border-radius: 50px;
+  padding: 12px 20px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  width: 100%;
+  max-width: 1000px;
+  transition: all 0.3s ease;
+}
+
+/* Logo Section */
+.logo-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.2s ease;
+}
+
+.logo-section:hover {
+  transform: translateY(-1px);
+}
+
+.logo-icon {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, #0552AA 0%, #4A90E2 100%);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(5, 82, 170, 0.2);
+}
+
+.logo-m {
+  color: white;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.logo-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.logo-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #0552AA;
+  line-height: 1.2;
+  letter-spacing: -0.3px;
+}
+
+.logo-subtitle {
+  font-size: 11px;
+  color: #64748B;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Search Section */
+.search-section {
+  flex: 1;
+  max-width: 350px;
+}
+
+.search-bar {
+  display: flex;
+  align-items: center;
+  background: #F8FAFC;
+  border: 2px solid #E2E8F0;
+  border-radius: 25px;
+  padding: 8px 16px;
+  transition: all 0.3s ease;
+  gap: 12px;
+}
+
+.search-bar:focus-within {
+  border-color: #0552AA;
+  background: white;
+  box-shadow: 0 0 0 3px rgba(5, 82, 170, 0.1);
+}
+
+.location-picker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: white;
+  border-radius: 8px;
+  border: 1px solid #E2E8F0;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.location-picker:hover {
+  border-color: #0552AA;
+  background: #F8FAFC;
+}
+
+.location-icon {
+  font-size: 12px;
+  color: #0552AA;
+}
+
+.location-text {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1E293B;
+  white-space: nowrap;
+}
+
+.search-input {
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 14px;
+  color: #1E293B;
+  flex: 1;
+  padding: 8px 0;
+  font-weight: 500;
+}
+
+.search-input::placeholder {
+  color: #94A3B8;
+  font-weight: 400;
+}
+
+.search-btn {
+  background: #0552AA;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.search-btn:hover {
+  background: #044089;
+  transform: translateY(-1px);
+}
+
+.search-btn svg {
+  font-size: 14px;
+}
+
+/* Buttons Section */
+.buttons-section {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 25px;
+  text-decoration: none;
+  color: #475569;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  position: relative;
+  white-space: nowrap;
+  margin: 0 2px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.nav-button:hover {
+  background: #F1F5F9;
+  color: #0552AA;
+  transform: translateY(-1px);
+}
+
+.nav-button.active {
+  background: #EFF6FF;
+  color: #0552AA;
+  border: 2px solid #DBEAFE;
+}
+
+/* Button-specific colors matching your theme */
+.wishlist-button {
+  color: #DC2626;
+  background: #FEF2F2;
+}
+
+.wishlist-button:hover {
+  background: #FEE2E2;
+  color: #B91C1C;
+}
+
+.cart-button {
+  color: #059669;
+  background: #F0FDF4;
+}
+
+.cart-button:hover {
+  background: #DCFCE7;
+  color: #047857;
+}
+
+.profile-button {
+  color: #7C3AED;
+  background: #FAF5FF;
+}
+
+.profile-button:hover {
+  background: #F3E8FF;
+  color: #6D28D9;
+}
+
+.nav-icon {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.nav-text {
+  font-size: 14px;
+  font-weight: 600;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+}
+
+/* Notification Badge */
+.notification-badge {
+  background: #EF4444;
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 10px;
+  min-width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  margin-left: 6px;
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+  .header-pill {
+    gap: 20px;
+    padding: 10px 16px;
+  }
+  
+  .search-section {
+    max-width: 300px;
+  }
+  
+  .nav-button {
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 992px) {
+  .header-pill {
+    flex-direction: column;
+    gap: 15px;
+    padding: 16px;
+    border-radius: 20px;
+  }
+  
+  .search-section {
+    max-width: 100%;
+    width: 100%;
+  }
+  
+  .buttons-section {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+  
+  .logo-subtitle {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .header-pill-container {
+    padding: 0 10px;
+  }
+  
+  .header-pill {
+    padding: 12px;
+  }
+  
+  .buttons-section {
+    gap: 4px;
+  }
+  
+  .nav-button {
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+  
+  .nav-text {
+    display: none;
+  }
+  
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+  }
+  
+  .logo-m {
+    font-size: 16px;
+  }
+  
+  .logo-title {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .header-pill {
+    padding: 10px;
+  }
+  
+  .buttons-section {
+    gap: 2px;
+  }
+  
+  .nav-button {
+    padding: 4px 6px;
+  }
+}
+
+/* Focus States for Accessibility */
+.nav-button:focus,
+.search-btn:focus {
+  outline: 2px solid #0552AA;
+  outline-offset: 2px;
+}
+
+.search-input:focus {
+  outline: none;
+}
+
+/* Smooth Transitions */
+* {
+  transition: all 0.2s ease;
+}
+
+/* Loading States */
+.search-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* High Contrast Mode Support */
+@media (prefers-contrast: high) {
+  .header-pill {
+    border: 2px solid #000;
+  }
+  
+  .search-bar {
+    border: 2px solid #000;
+  }
+  
+  .nav-button:hover,
+  .nav-button.active {
+    background: #000;
+    color: #fff;
+  }
+}
+
+/* Animation Keyframes */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.modern-header {
+  animation: fadeInUp 0.5s ease;
+}

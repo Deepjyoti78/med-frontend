@@ -6,7 +6,8 @@ import { Link } from "react-router-dom";
 import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
-import { getAllApiData } from "../context/Datacontext";
+// import { getAllApiData } from "../context/Datacontext";
+import { useApiData } from '../context/Datacontext.jsx';
 import { useNavigate } from "react-router-dom";
 
 
@@ -30,10 +31,10 @@ const products = [
 const Babycare = () => {
      const [activeTab, setActiveTab] = useState("Vitamins & Nutrition");
     // const { subCategory, fetchSubCategory } = getAllApiData();
-    const { maniCategory, fetchMailCategory, setSelectedSubCategoryId } = getAllApiData();
+    const { maniCategory, fetchMainCategory, setSelectedSubCategoryId } = useApiData();
 
     useEffect(() => {
-        fetchMailCategory();
+        fetchMainCategory();
     }, []);
 
 
@@ -46,7 +47,7 @@ const Babycare = () => {
 
      const navigate = useNavigate()
 
-    console.log(maniCategory, "subCategorysubCategorysubCategorysubCategory");
+    // console.log(maniCategory, "subCategorysubCategorysubCategorysubCategory");
 
 
 
@@ -101,7 +102,7 @@ const Babycare = () => {
                     {/* Tab Nav */}
                     <div className="d-none d-md-block">
                         <Nav variant="pills" className="mb-5 TrendingProductsTab flex-wrap">
-                            {maniCategory.map((cat) => (
+                            {/* {maniCategory.map((cat) => (
                                 <Nav.Item key={cat.id}>
                                     <Nav.Link
                                         className={`TrendingProductsCategory ${activeTab === cat.name ? "active" : ""}`}
@@ -110,7 +111,7 @@ const Babycare = () => {
                                         {cat.name}
                                     </Nav.Link>
                                 </Nav.Item>
-                            ))}
+                            ))} */}
                         </Nav>
                     </div>
 
@@ -118,7 +119,7 @@ const Babycare = () => {
                     {/* Mobile Tabs Slider */}
                     <div className="MobileViewTab d-md-none mb-5">
                         <Slider {...mobileTabSettings}>
-                            {maniCategory.map((cat) => (
+                            {/* {maniCategory.map((cat) => (
                                 <div key={cat.id} className={`px-1 MobileViewTabSelect ${activeTab === cat.name ? "active" : ""}`} >
                                     <Nav.Link
                                         eventKey={cat.name}
@@ -127,15 +128,15 @@ const Babycare = () => {
                                         {cat.name}
                                     </Nav.Link>
                                 </div>
-                            ))}
+                            ))} */}
                         </Slider>
                     </div>
 
                     {/* Tab Content */}
                     <Tab.Content className="TrendingProductsList">
-                        {maniCategory.map((cat) => (
+                        {/* Desktop Grid */}
+                        {/* {maniCategory.map((cat) => (
                             <Tab.Pane key={cat.id} eventKey={cat.name}>
-                                {/* Desktop Grid */}
                                 <Row className="d-none d-md-flex">
                                     {cat.sub_categories
                                         .slice(0, 8)
@@ -156,16 +157,7 @@ const Babycare = () => {
                                                     <Card.Body className="TrendingProductsCardContent">
                                                         <div className="CardContentHeading d-flex justify-content-between">
                                                             <h2>{item.name}</h2>
-                                                            {/* <div className="d-flex align-items-center">
-                                                                <IoMdStar
-                                                                    style={{
-                                                                        color: "#F6E200",
-                                                                        fontSize: "18px",
-                                                                        marginRight: "5px",
-                                                                    }}
-                                                                />
-                                                                <p className="mb-0">({item.name})</p>
-                                                            </div> */}
+                                                         
                                                         </div>
                                                         <Card.Title className="CardContentTitle mb-0">
                                                             {item.name}
@@ -176,7 +168,7 @@ const Babycare = () => {
                                         ))}
                                 </Row>
 
-                                {/* Mobile Slider */}
+                              
                                 <div className="d-md-none">
                                     <Slider {...sliderSettings}>
                                         {products
@@ -212,7 +204,7 @@ const Babycare = () => {
                                     </Slider>
                                 </div>
                             </Tab.Pane>
-                        ))}
+                        ))} */}
                     </Tab.Content>
 
                 </Tab.Container>

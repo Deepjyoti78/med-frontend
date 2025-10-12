@@ -1,41 +1,73 @@
-
 import React, { useState, useEffect, useMemo } from "react";
 import { Container, Row, Col, Card, Form, Pagination } from "react-bootstrap";
-import { FaArrowRight } from "react-icons/fa6";
+import { FaArrowRight, FaFilter, FaSortAmountDown, FaTh, FaList } from "react-icons/fa";
 import { IoIosArrowUp, IoIosArrowDown } from "react-icons/io";
-import { getAllApiData } from '../context/Datacontext';
-import { FaHeart } from "react-icons/fa";
+import WishlistButton from '../components/common/WishlistButton';
 import { useNavigate } from "react-router-dom";
 import { useCart } from '../context/Cartcontext';
 import { Link } from "react-router-dom";
 import { useWishlist } from '../context/Wishlistcontext';
+import { useApiData } from '../context/Datacontext.jsx';
 
 const Product = () => {
-  const { productData, fetchMainCategoryById, ProductJsonData, fetchAllProductData } = getAllApiData();
-  const { addToCart, cartItem } = useCart();
-  const { AddToWishlist, wishListItem } = useWishlist();
-
-
+  const { fetchMainCategoryById, ProductJsonData, fetchAllProductData, setSelectedProductId, loading } = useApiData();
+  const { addToCart } = useCart();
+  const { toggleWishlist, wishListItem } = useWishlist();
+  const [isDataLoaded, setIsDataLoaded] = useState(false);
 
   useEffect(() => {
-    fetchMainCategoryById();
-    fetchAllProductData();
-  }, []);
+    const loadData = async () => {
+      try {
+        // Add a timeout to prevent infinite loading
+        const timeoutPromise = new Promise((_, reject) => 
+          setTimeout(() => reject(new Error('Loading timeout')), 10000)
+        );
+        
+        await Promise.race([
+          Promise.all([
+            fetchMainCategoryById(),
+            fetchAllProductData()
+          ]),
+          timeoutPromise
+        ]);
+        setIsDataLoaded(true);
+      } catch (error) {
+        console.error('Error loading product data:', error);
+        setIsDataLoaded(true); // Still set to true to show the page even if data loading fails
+      }
+    };
+    
+    loadData();
+  }, []); // Only run once on mount
 
-
-  // console.log(ProductJsonData, "Bahrti");
+  // Show loading state while data is being fetched (with timeout fallback)
+  if (loading && !isDataLoaded) {
+    return (
+      <Container className="py-5">
+        <div className="text-center">
+          <div className="spinner-border text-primary" role="status">
+            <span className="visually-hidden">Loading...</span>
+          </div>
+          <p className="mt-3">Loading products...</p>
+        </div>
+      </Container>
+    );
+  }
 
   // navigation to single product
-  const navigate = useNavigate()
+  const navigate = useNavigate();
 
   // Filters state
-  const [isOpen, setIsOpen] = useState(true); 
-  const [isFilterOpen, setIsFilterOpen] = useState(window.innerWidth >= 768); 
-
+  const [isFilterOpen, setIsFilterOpen] = useState(window.innerWidth >= 768);
+  const [openFilter, setOpenFilter] = useState("category");
 
   const [categoryFilter, setCategoryFilter] = useState([]);
   const [brandFilter, setBrandFilter] = useState([]);
   const [priceFilter, setPriceFilter] = useState([50, 7000]);
+
+  // Sorting state
+  const [sortOption, setSortOption] = useState("");
+  const [viewMode, setViewMode] = useState("grid"); // grid or list view
 
   // Extract unique categories from API data
   const categories = useMemo(() => {
@@ -51,39 +83,35 @@ const Product = () => {
     return unique;
   }, [ProductJsonData]);
 
-  //  Check if any filter is applied
-  categoryFilter.length > 0 ||
-    brandFilter.length > 0 ||
-    priceFilter[0] !== 50 ||
-    priceFilter[1] !== 7000;
-
-  //  Products per page depends on filter
-  const productsPerPage = 9
-
   // Apply filters
   const filteredProducts = (ProductJsonData || []).filter((item) => {
     if (!item) return false;
-
     const categoryMatch = categoryFilter.length === 0 || categoryFilter.includes(item?.category);
     const brandMatch = brandFilter.length === 0 || brandFilter.includes(item?.brand);
     const priceMatch = Number(item.price) >= priceFilter[0] && Number(item.price) <= priceFilter[1];
-
-
     return categoryMatch && brandMatch && priceMatch;
   });
 
+  // Apply sorting
+  const sortedProducts = [...filteredProducts].sort((a, b) => {
+    if (sortOption === "lowToHigh") {
+      return a.price - b.price;
+    } else if (sortOption === "highToLow") {
+      return b.price - a.price;
+    } else if (sortOption === "newest") {
+      return new Date(b.createdAt) - new Date(a.createdAt);
+    } else {
+      return 0;
+    }
+  });
 
   // Pagination
+  const productsPerPage = 9;
   const [currentPage, setCurrentPage] = useState(1);
   const indexOfLast = currentPage * productsPerPage;
   const indexOfFirst = indexOfLast - productsPerPage;
-  const currentProducts = filteredProducts.slice(indexOfFirst, indexOfLast);
-  const totalPages = Math.ceil(filteredProducts.length / productsPerPage);
-
-
-
-
-
+  const currentProducts = sortedProducts.slice(indexOfFirst, indexOfLast);
+  const totalPages = Math.ceil(sortedProducts.length / productsPerPage);
 
   const truncateText = (text, wordLimit) => {
     if (!text) return "";
@@ -93,11 +121,10 @@ const Product = () => {
       : text;
   };
 
-
   return (
-    <Container className="mt-4">
+    <div className="product-page-wrapper">
+      <Container className="mt-4">
       {/* Banner */}
-
       <div className="ProductBannerImg">
         <div className="ProductBanner mb-5">
           <div className="deskTopView"><img className="w-100" src="/Img/Banner.png" alt="" /></div>
@@ -120,7 +147,33 @@ const Product = () => {
 
 
 
-      <Row>
+      {/* <div className="ProductFilter mb-4">
+        <div
+          className="d-flex justify-content-between align-items-center"
+          style={{ cursor: "pointer" }}
+          onClick={() => setIsFilterOpen(!isFilterOpen)}
+        >
+          <h5 className="mb-0">Filters</h5>
+        </div>
+
+        {isFilterOpen && (
+          <button
+            className="btn mt-2"
+            onClick={() => {
+              setCategoryFilter([]);
+              setBrandFilter([]);
+              setPriceFilter([50, 7000]);
+            }}
+          >
+            Clear All
+          </button>
+        )}
+      </div> */}
+
+
+
+
+      <Row className="w-100 px-0 mx-0">
         {/* Sidebar Filters */}
         <Col md={3}>
           <div className="ProductFilter mb-4">
@@ -130,10 +183,9 @@ const Product = () => {
               onClick={() => setIsFilterOpen(!isFilterOpen)}
             >
               <h5 className="mb-0">Filters</h5>
-              <div>{isFilterOpen ? <IoIosArrowUp /> : <IoIosArrowDown />}</div>
+              {/* <div>{isFilterOpen ? <IoIosArrowUp /> : <IoIosArrowDown />}</div> */}
             </div>
 
-            {/* Clear button visible only when filter section is open */}
             {isFilterOpen && (
               <button
                 className="btn mt-2"
@@ -148,6 +200,7 @@ const Product = () => {
             )}
           </div>
 
+
           {isFilterOpen && (
             <div className="ProductFilterCat">
               {/* Category */}
@@ -155,13 +208,13 @@ const Product = () => {
                 <div
                   className="mb-3 d-flex"
                   style={{ justifyContent: "space-between", alignItems: "center", cursor: "pointer" }}
-                  onClick={() => setIsOpen(!isOpen)}
+                  onClick={() => setOpenFilter(openFilter === "category" ? "" : "category")}
                 >
                   <h6 className="mb-0">Category</h6>
-                  <div>{isOpen ? <IoIosArrowUp /> : <IoIosArrowDown />}</div>
+                  <div>{openFilter === "category" ? <IoIosArrowUp /> : <IoIosArrowDown />}</div>
                 </div>
 
-                {isOpen && (
+                {openFilter === "category" && (
                   <div>
                     {categories.map((cat) => (
                       <Form.Check
@@ -185,70 +238,190 @@ const Product = () => {
 
               {/* Brand */}
               <div>
-                <h6>Brand</h6>
-                {brands.map((brand) => (
-                  <Form.Check
-                    key={brand}
-                    type="checkbox"
-                    label={brand}
-                    checked={brandFilter.includes(brand)}
-                    onChange={(e) => {
-                      if (e.target.checked) {
-                        setBrandFilter([...brandFilter, brand]);
-                      } else {
-                        setBrandFilter(brandFilter.filter((b) => b !== brand));
-                      }
-                    }}
-                  />
-                ))}
+                <div
+                  className="mb-3 d-flex"
+                  style={{ justifyContent: "space-between", alignItems: "center", cursor: "pointer" }}
+                  onClick={() => setOpenFilter(openFilter === "brand" ? "" : "brand")}
+                >
+                  <h6 className="mb-0">Brand</h6>
+                  <div>{openFilter === "brand" ? <IoIosArrowUp /> : <IoIosArrowDown />}</div>
+                </div>
+
+                {openFilter === "brand" && (
+                  <div>
+                    {brands.map((brand) => (
+                      <Form.Check
+                        key={brand}
+                        type="checkbox"
+                        label={brand}
+                        checked={brandFilter.includes(brand)}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setBrandFilter([...brandFilter, brand]);
+                          } else {
+                            setBrandFilter(brandFilter.filter((b) => b !== brand));
+                          }
+                        }}
+                      />
+                    ))}
+                  </div>
+                )}
               </div>
               <hr />
 
               {/* Price */}
               <div>
-                <h6>Price</h6>
-                <Form.Range
-                  min={50}
-                  max={7000}
-                  value={priceFilter[1]}
-                  defaultValue={priceFilter[1]}
-                  onChange={(e) => setPriceFilter([50, parseInt(e.target.value)])}
-                />
-                <p>₹{priceFilter[0]} - ₹{priceFilter[1]}</p>
+                <div
+                  className="mb-3 d-flex"
+                  style={{ justifyContent: "space-between", alignItems: "center", cursor: "pointer" }}
+                  onClick={() => setOpenFilter(openFilter === "price" ? "" : "price")}
+                >
+                  <h6 className="mb-0">Price</h6>
+                  <div>{openFilter === "price" ? <IoIosArrowUp /> : <IoIosArrowDown />}</div>
+                </div>
+
+                {openFilter === "price" && (
+                  <div>
+                    <Form.Range
+                      min={50}
+                      max={7000}
+                      value={priceFilter[1]}
+                      defaultValue={priceFilter[1]}
+                      onChange={(e) => setPriceFilter([50, parseInt(e.target.value)])}
+                    />
+                    <p>₹{priceFilter[0]} - ₹{priceFilter[1]}</p>
+                  </div>
+                )}
               </div>
             </div>
           )}
         </Col>
 
         {/* Products Grid */}
-        <Col md={9}>
-          <div className="ProductList mb-5 mt-4">
-            <Row className="w-100">
+        <Col md={9} className="p-0">
+          {/* Enhanced Product Header */}
+          <div className="product-page-header">
+            <div className="product-header-left">
+              <h2 className="product-page-title">Medicines & Health Products</h2>
+              <p className="product-page-subtitle">Find the right medicine for your health needs</p>
+            </div>
+            <div className="product-header-right">
+              <div className="view-toggle">
+                <button 
+                  className={`view-btn ${viewMode === 'grid' ? 'active' : ''}`}
+                  onClick={() => setViewMode('grid')}
+                  title="Grid View"
+                >
+                  <FaTh />
+                </button>
+                <button 
+                  className={`view-btn ${viewMode === 'list' ? 'active' : ''}`}
+                  onClick={() => setViewMode('list')}
+                  title="List View"
+                >
+                  <FaList />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Enhanced Sort & Filter Bar */}
+          <div className="product-controls-bar">
+            <div className="product-stats">
+              <span className="product-count">
+                <strong>{sortedProducts.length}</strong> products found
+              </span>
+              <span className="product-showing">
+                Showing {indexOfFirst + 1}-{Math.min(indexOfLast, sortedProducts.length)} of {sortedProducts.length}
+              </span>
+            </div>
+            
+            <div className="product-controls">
+              <div className="sort-control">
+                <FaSortAmountDown className="sort-icon" />
+                <Form.Select
+                  className="product-sort-select"
+                  value={sortOption}
+                  onChange={(e) => setSortOption(e.target.value)}
+                >
+                  <option value="" disabled>Sort by</option>
+                  <option value="relevance">Relevance</option>
+                  <option value="lowToHigh">Price: Low to High</option>
+                  <option value="highToLow">Price: High to Low</option>
+                  <option value="newest">Newest First</option>
+                </Form.Select>
+              </div>
+              
+              <button 
+                className="mobile-filter-btn"
+                onClick={() => setIsFilterOpen(!isFilterOpen)}
+              >
+                <FaFilter />
+                <span>Filters</span>
+              </button>
+            </div>
+          </div>
+
+          <div className={`ProductList mb-5 mt-4 ${viewMode === 'list' ? 'list-view' : 'grid-view'}`}>
+            <Row className="w-100 px-0 mx-0">
               {currentProducts?.map((item) => (
-                <Col key={item.id} xs={6} sm={6} md={4} lg={4} className="mb-4" style={{ padding: "0px 10px" }}>
+                <Col 
+                  key={item.id} 
+                  xs={viewMode === 'list' ? 12 : 6} 
+                  sm={viewMode === 'list' ? 12 : 6} 
+                  md={viewMode === 'list' ? 12 : 4} 
+                  lg={viewMode === 'list' ? 12 : 4} 
+                  className="mb-4" 
+                  style={{ padding: "0px 10px" }}
+                >
                   <Card className="ProductListCard h-100">
                     <div className="ProductListImg">
-                      <div className="WishlistTag" onClick={() => AddToWishlist(item)}>
-                        <FaHeart
-                          style={{
-                            color: wishListItem.some((i) => i.id === item.id) ? "red" : "gray",
-                            cursor: "pointer",
-                          }}
-                        />
+                      <div className="WishlistTag">
+                        <WishlistButton product={item} />
                       </div>
-                      <div className="" onClick={() => navigate(`/product/${item.id}`)} style={{ width: "200px", cursor: "pointer" }}><Card.Img variant="top" src={item.image || "/Img/productitem.png"} /></div>
+                      <div
+                        onClick={() => {
+                          // set selected product id in context then navigate
+                          setSelectedProductId && setSelectedProductId(item.id);
+                          navigate(`/product/${item.id}`);
+                        }}
+                        style={{ width: "200px", cursor: "pointer" }}
+                      >
+                        <Card.Img variant="top" src={item.image || "/Img/productitem.png"} />
+                      </div>
                     </div>
-                    <Card.Body className="ProductCardBody">
+                    <Card.Body className="ProductCardBody d-flex flex-column">
                       <div className="productTitle">
-                        <Card.Title className="fs-6" style={{ color: "#667085" }}>{item.name || item.title}</Card.Title>
-                        <p className="mb-1">₹{item.price?.toFixed(2) || "N/A"}</p>
+                        {/* Price visible only on mobile (xs/sm) */}
+                        <p className="mb-1 d-block d-md-none">
+                          ₹{typeof item.price === "number" ? item.price.toFixed(2) : "N/A"}
+                        </p>
+
+                        <Card.Title
+                          className="fs-6 text-wrap"
+                          style={{ color: "#667085", whiteSpace: "normal" }}
+                        >
+                          {item.name || item.title}
+                        </Card.Title>
+
+                        {/* Price visible only on desktop/tablet (md and up) */}
+                        <p className="mb-1 d-none d-md-block">
+                          ₹{typeof item.price === "number" ? item.price.toFixed(2) : "N/A"}
+                        </p>
                       </div>
-                      <small className="text" style={{ color: "#98A2B3" }}>{truncateText(item?.description, 10)}</small>
-                      <div className="ProductBtn d-flex">
-                        <Link to="/CheckoutPage">
-                          <button className="btn BuyBtn" onClick={() => addToCart(item)}>Buy Now</button>
-                        </Link>
-                        <button className="btn CartToBtn" onClick={() => addToCart(item)} >Add To Cart</button>
+
+                      <small className="text mb-2 ProductDiscription">
+                        {truncateText(item?.description, 10)}
+                      </small>
+
+                      {/* Spacer pushes buttons down */}
+                      <div className="mt-auto">
+                        <div className="ProductBtn d-flex">
+                          <Link to="/CheckoutPage">
+                            <button className="btn BuyBtn" onClick={() => addToCart(item)}>Buy Now</button>
+                          </Link>
+                          <button className="btn CartToBtn" onClick={() => addToCart(item)}>Add To Cart</button>
+                        </div>
                       </div>
                     </Card.Body>
                   </Card>
@@ -260,7 +433,6 @@ const Product = () => {
           {/* Pagination */}
           <div className="ProductPAgePAgeination d-flex justify-content-center mt-4">
             <Pagination>
-              {/* Previous Button */}
               <Pagination.Prev
                 disabled={currentPage === 1}
                 onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
@@ -268,7 +440,6 @@ const Product = () => {
                 Previous
               </Pagination.Prev>
 
-              {/* Page Numbers */}
               {[...Array(totalPages).keys()].map((page) => (
                 <Pagination.Item
                   key={page + 1}
@@ -279,7 +450,6 @@ const Product = () => {
                 </Pagination.Item>
               ))}
 
-              {/* Next Button */}
               <Pagination.Next
                 disabled={currentPage === totalPages}
                 onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
@@ -288,10 +458,10 @@ const Product = () => {
               </Pagination.Next>
             </Pagination>
           </div>
-
         </Col>
       </Row>
     </Container>
+    </div>
   );
 };
 

@@ -1,0 +1,73 @@
+.wishlist-button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    margin: 0;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    outline: none;
+    transition: all 0.2s ease-in-out;
+}
+
+.wishlist-button:focus-visible {
+    box-shadow: 0 0 0 2px rgba(220, 53, 69, 0.4);
+    border-radius: 50%;
+}
+
+.wishlist-button:disabled {
+    cursor: wait;
+    opacity: 0.7;
+}
+
+.wishlist-button svg {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    will-change: transform, color;
+}
+
+/* Hover effect for non-active state */
+.wishlist-button:not(.active):not(:disabled):hover svg {
+    color: #ff8c9c;
+    transform: scale(1.1);
+}
+
+/* Active state */
+.wishlist-button.active svg {
+    color: #dc3545;
+    filter: drop-shadow(0 0 2px rgba(220, 53, 69, 0.3));
+}
+
+/* Click animation */
+.wishlist-button:not(:disabled):active svg {
+    transform: scale(0.9);
+}
+
+/* Loading state */
+.wishlist-button:disabled svg {
+    opacity: 0.7;
+}
+
+/* Success animation */
+.wishlist-button.animating svg {
+    animation: heartPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes heartPop {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.2);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* Accessibility - hide focus ring when using mouse */
+.wishlist-button:focus:not(:focus-visible) {
+    outline: none;
+    box-shadow: none;
+}

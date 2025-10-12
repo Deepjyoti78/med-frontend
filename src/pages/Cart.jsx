@@ -38,7 +38,7 @@ function Cart() {
                                 </div>
                             </Col>
                             <Col className="text-end">
-                                <Button variant="success">View cart</Button>
+                                {/* <Button variant="success">View cart</Button> */}
                             </Col>
                         </Row>
                     </div>
@@ -68,8 +68,6 @@ function Cart() {
                             <button className='btn w-100' style={{ backgroundColor: "#198754", color: "#fff" }}>CheckOut</button>
                         </Link>
                     </div>
-
-                    <Relatedproduct />
                 </Container>
             ) : (
                 <div className="text-center my-5">

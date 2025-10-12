@@ -1,0 +1,413 @@
+.profile-menu {
+    position: relative;
+    cursor: pointer;
+}
+
+.profile-menu:hover .profile-dropdown {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.profile-dropdown {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    padding: 8px 0;
+    width: 200px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: all 0.3s ease;
+    z-index: 99999;
+}
+
+/* Fix for Bootstrap NavDropdown z-index */
+.dropdown-menu {
+    z-index: 99999 !important;
+}
+
+.navbar-nav .dropdown-menu {
+    z-index: 99999 !important;
+}
+
+.profile-item {
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    color: #333;
+    text-decoration: none;
+    transition: background-color 0.2s;
+}
+
+.profile-item:hover {
+    background-color: #f8f9fa;
+}
+
+.profile-item svg {
+    margin-right: 8px;
+}
+
+.profile-divider {
+    margin: 8px 0;
+    border-top: 1px solid #eee;
+}
+
+.hover-bg-light:hover {
+    background-color: #f8f9fa !important;
+}
+
+.cursor-pointer {
+    cursor: pointer;
+}
+
+/* Enhanced Header Styles */
+.HaederSection {
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%) !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1) !important;
+    border: 1px solid rgba(148, 163, 184, 0.1) !important;
+    backdrop-filter: blur(10px);
+    position: relative;
+}
+
+/* Removed the thin blue line above header */
+
+@keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+}
+
+/* Enhanced Search Bar */
+.SearchBar {
+    background: rgba(250, 250, 250, 0.9) !important;
+    border: 2px solid transparent !important;
+    transition: all 0.3s ease !important;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05) !important;
+    backdrop-filter: blur(10px);
+}
+
+.SearchBar {
+    background: #ffffff !important;
+    border: 1px solid rgba(148, 163, 184, 0.2) !important;
+    backdrop-filter: blur(10px);
+    max-width: 350px !important;
+    width: 380px !important;
+    min-width: 300px !important;
+    flex: none !important;
+}
+
+.SearchBar:focus-within {
+    border-color: #0552AA !important;
+    box-shadow: 0 8px 25px rgba(5, 82, 170, 0.15) !important;
+    transform: translateY(-1px);
+    background: #ffffff !important;
+}
+
+.SearchBar input {
+    background: transparent !important;
+    color: #1e293b !important;
+    border: none !important;
+}
+
+.SearchBar input::placeholder {
+    color: #64748b !important;
+}
+
+.SearchBar .btn {
+    background: transparent !important;
+    border: none !important;
+    color: #0552AA !important;
+}
+
+.SearchBar .form-control {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    font-weight: 500;
+}
+
+.SearchBar .form-control:focus {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+/* Enhanced Navigation Links */
+.nav-merged-links {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.nav-merged-links .nav-link {
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    white-space: nowrap;
+    position: relative;
+    overflow: hidden;
+    color: #2c3e50;
+    text-decoration: none;
+    letter-spacing: 0.3px;
+}
+
+.nav-merged-links .nav-link::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+    transition: left 0.5s;
+}
+
+.nav-merged-links .nav-link:hover::before {
+    left: 100%;
+}
+
+.nav-merged-links .nav-link:hover {
+    background: linear-gradient(135deg, #0552AA 0%, #4A90E2 100%) !important;
+    color: white !important;
+    text-decoration: none;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(5, 82, 170, 0.3);
+}
+
+.nav-merged-links .nav-link:active {
+    transform: translateY(0);
+    box-shadow: 0 4px 15px rgba(5, 82, 170, 0.2);
+}
+
+/* Enhanced Mobile Navigation */
+.mobile-nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 16px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.mobile-nav-links .btn {
+    font-size: 0.85rem;
+    padding: 8px 16px;
+    border-radius: 20px;
+    white-space: nowrap;
+    font-weight: 600;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 2px solid transparent;
+    background: rgba(255, 255, 255, 0.8);
+    color: #2c3e50;
+    letter-spacing: 0.3px;
+}
+
+.mobile-nav-links .btn:hover {
+    background: linear-gradient(135deg, #0552AA 0%, #4A90E2 100%);
+    color: white;
+    border-color: #0552AA;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(5, 82, 170, 0.3);
+}
+
+/* Enhanced Cart and Wishlist */
+.HeaderCartSet, .text-danger {
+    transition: all 0.3s ease;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.HeaderCartSet:hover, .text-danger:hover {
+    background: rgba(5, 82, 170, 0.1);
+    transform: translateY(-1px);
+}
+
+.text-danger:hover {
+    color: #e74c3c !important;
+    background: rgba(231, 76, 60, 0.1) !important;
+}
+
+/* Enhanced User Profile */
+.SIgnInPanel {
+    transition: all 0.3s ease;
+    border-radius: 12px;
+    padding: 4px;
+}
+
+.SIgnInPanel:hover {
+    background: rgba(5, 82, 170, 0.05);
+    transform: translateY(-1px);
+}
+
+/* Enhanced Buttons */
+.btn-primary-custom {
+    background: linear-gradient(135deg, #0552AA 0%, #4A90E2 100%);
+    border: none;
+    border-radius: 25px;
+    padding: 10px 24px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 15px rgba(5, 82, 170, 0.3);
+}
+
+.btn-primary-custom:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(5, 82, 170, 0.4);
+    background: linear-gradient(135deg, #044089 0%, #3a7bc8 100%);
+}
+
+.btn-primary-custom:active {
+    transform: translateY(0);
+    box-shadow: 0 4px 15px rgba(5, 82, 170, 0.2);
+}
+
+/* Active Route Styles */
+.nav-merged-links .nav-link.active-route {
+    background: linear-gradient(135deg, #0552AA 0%, #4A90E2 100%) !important;
+    color: white !important;
+    box-shadow: 0 4px 15px rgba(5, 82, 170, 0.3);
+    transform: translateY(-1px);
+}
+
+/* Pulse Animation */
+@keyframes pulse {
+    0% {
+        transform: translateX(-50%) scaleX(1);
+        opacity: 1;
+    }
+    50% {
+        transform: translateX(-50%) scaleX(1.2);
+        opacity: 0.7;
+    }
+    100% {
+        transform: translateX(-50%) scaleX(1);
+        opacity: 1;
+    }
+}
+
+/* Enhanced Search Suggestions */
+.SearchBar .position-absolute {
+    background: rgba(255, 255, 255, 0.95) !important;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(5, 82, 170, 0.1);
+    border-radius: 12px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.SearchBar .position-absolute .d-block {
+    transition: all 0.2s ease;
+    border-radius: 8px;
+    margin: 2px;
+}
+
+.SearchBar .position-absolute .d-block:hover {
+    background: rgba(5, 82, 170, 0.1);
+    transform: translateX(4px);
+}
+
+/* Enhanced Logo */
+.logo-container {
+    transition: all 0.3s ease;
+}
+
+.logo-container:hover {
+    transform: scale(1.05) rotate(2deg);
+}
+
+/* Notification Badge */
+.notification-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+    color: white;
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    animation: bounce 2s infinite;
+    z-index: 10;
+    min-width: 18px;
+    min-height: 18px;
+}
+
+/* Ensure proper positioning on mobile */
+@media (max-width: 768px) {
+    .notification-badge {
+        width: 16px;
+        height: 16px;
+        font-size: 9px;
+        top: -4px;
+        right: -4px;
+        min-width: 16px;
+        min-height: 16px;
+    }
+}
+
+@keyframes bounce {
+    0%, 20%, 50%, 80%, 100% {
+        transform: translateY(0);
+    }
+    40% {
+        transform: translateY(-3px);
+    }
+    60% {
+        transform: translateY(-2px);
+    }
+}
+
+/* Responsive adjustments */
+@media (max-width: 1200px) {
+    .nav-merged-links .nav-link {
+        padding: 6px 8px;
+        font-size: 0.8rem;
+    }
+}
+
+@media (max-width: 992px) {
+    .nav-merged-links {
+        gap: 4px;
+    }
+    
+    .nav-merged-links .nav-link {
+        padding: 4px 6px;
+        font-size: 0.75rem;
+    }
+    
+    .mobile-nav-links .btn {
+        font-size: 0.75rem;
+        padding: 6px 12px;
+    }
+}

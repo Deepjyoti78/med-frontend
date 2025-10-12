@@ -1,10 +1,11 @@
 import React, { useEffect } from "react";
 import { Container, Row, Col, Card } from "react-bootstrap";
-import { getAllApiData } from "../../context/Datacontext";
+import { useApiData } from "../../context/Datacontext.jsx";
+import WishlistButton from "../common/WishlistButton";
 
 function Relatedproduct() {
   // ✅ Get context values
-  const { subCategory, fetchSubCategory, productData, fetchAllProductData } = getAllApiData();
+  const { subCategory, fetchSubCategory, productData, fetchAllProductData } = useApiData();
 
   useEffect(() => {
     fetchAllProductData(); // fetch products
@@ -18,11 +19,14 @@ function Relatedproduct() {
     <div className="container">
       <div className="row">
         <h3>Related Products</h3>
-        {/* <Row>
-          {productData?.map((item) => (
+        <Row>
+          {productData?.slice(0, 4).map((item) => (
             <Col key={item.id} xs={12} sm={6} md={4} lg={3} className="mb-4">
               <Card className="ProductListCard h-100">
                 <div className="ProductListImg">
+                  <div className="WishlistTag">
+                    <WishlistButton product={item} />
+                  </div>
                   <Card.Img
                     variant="top"
                     src={item.image || "/Img/productitem.png"}
@@ -35,7 +39,7 @@ function Relatedproduct() {
               </Card>
             </Col>
           ))}
-        </Row> */}
+        </Row>
       </div>
     </div>
   );
