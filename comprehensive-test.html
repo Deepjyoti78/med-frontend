@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comprehensive Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        .warning { background-color: #fff3cd; border-color: #ffeaa7; }
+        button { padding: 10px 15px; margin: 5px; cursor: pointer; }
+        .status { margin: 10px 0; padding: 10px; border-radius: 5px; }
+        .step { margin: 10px 0; padding: 10px; background: #f8f9fa; border-radius: 5px; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 5px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>Comprehensive Authentication Test</h1>
+    
+    <div class="test-section">
+        <h3>Current State Check</h3>
+        <button onclick="checkState()">Check Current State</button>
+        <div id="stateResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>Reset and Test</h3>
+        <button onclick="resetAndTest()">Reset and Test Complete Flow</button>
+        <div id="resetResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>Manual Tests</h3>
+        <div class="step">
+            <button onclick="testLanding()">Test Landing Page</button>
+            <button onclick="testLogin()">Test Login Page</button>
+            <button onclick="testProfile()">Test Profile Page</button>
+        </div>
+        <div id="manualResult"></div>
+    </div>
+
+    <script>
+        function checkState() {
+            const userData = localStorage.getItem('userData');
+            const token = localStorage.getItem('Access');
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+            
+            const hasUserData = userData && Object.keys(JSON.parse(userData || '{}')).length > 0;
+            const hasToken = !!token;
+            const shouldWork = hasUserData && hasToken;
+            
+            const result = `
+                <div class="status ${shouldWork ? 'success' : 'error'}">
+                    <h4>Current Authentication State:</h4>
+                    <p><strong>User Data:</strong> ${hasUserData ? '✅ Present' : '❌ Missing'}</p>
+                    <p><strong>Access Token:</strong> ${hasToken ? '✅ Present' : '❌ Missing'}</p>
+                    <p><strong>Is Logged In Flag:</strong> ${isLoggedIn || 'Not set'}</p>
+                    <p><strong>Profile Access:</strong> ${shouldWork ? '✅ Should Work' : '❌ Will Fail'}</p>
+                    
+                    <h4>Raw Data:</h4>
+                    <pre>User Data: ${userData || 'null'}
+Access Token: ${token || 'null'}
+Is Logged In: ${isLoggedIn || 'null'}</pre>
+                </div>
+            `;
+            
+            document.getElementById('stateResult').innerHTML = result;
+        }
+        
+        function resetAndTest() {
+            // Clear everything
+            localStorage.clear();
+            
+            // Set proper authentication data
+            const userData = {
+                name: 'Test User',
+                email: 'test@example.com',
+                mobile: '9876543210',
+                profilePicture: '/Img/user.png',
+                createdAt: new Date().toISOString()
+            };
+            
+            localStorage.setItem('userData', JSON.stringify(userData));
+            localStorage.setItem('Access', 'demo-token-' + Date.now());
+            localStorage.setItem('isLoggedIn', 'true');
+            
+            document.getElementById('resetResult').innerHTML = 
+                '<div class="status success">✅ Authentication data set. Now test the profile page!</div>';
+            
+            // Auto-check state
+            setTimeout(() => {
+                checkState();
+            }, 100);
+        }
+        
+        function testLanding() {
+            window.open('/', '_blank');
+            document.getElementById('manualResult').innerHTML += 
+                '<div class="status success">✅ Landing page opened</div>';
+        }
+        
+        function testLogin() {
+            window.open('/login', '_blank');
+            document.getElementById('manualResult').innerHTML += 
+                '<div class="status success">✅ Login page opened</div>';
+        }
+        
+        function testProfile() {
+            const userData = localStorage.getItem('userData');
+            const token = localStorage.getItem('Access');
+            
+            if (userData && token) {
+                window.open('/profile', '_blank');
+                document.getElementById('manualResult').innerHTML += 
+                    '<div class="status success">✅ Profile page opened (should work)</div>';
+            } else {
+                document.getElementById('manualResult').innerHTML += 
+                    '<div class="status error">❌ Not authenticated - click "Reset and Test" first</div>';
+            }
+        }
+        
+        // Auto-check on load
+        window.onload = function() {
+            checkState();
+        };
+    </script>
+</body>
+</html>

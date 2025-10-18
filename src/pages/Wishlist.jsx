@@ -36,7 +36,7 @@ function Wishlist() {
                     <div className="EmptyCartImg" style={{ width: "250px", margin: "auto" }}>
                         <img
                             style={{ width: "100%", height: "100%", objectFit: "contain" }}
-                            src="/public/Img/wishlist.png"
+                            src="/Img/wishlist.png"
                             alt="empty wishlist"
                         />
                     </div>

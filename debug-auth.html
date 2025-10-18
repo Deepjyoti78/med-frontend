@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Authentication</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .debug-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        .warning { background-color: #fff3cd; border-color: #ffeaa7; }
+        button { padding: 10px 15px; margin: 5px; cursor: pointer; }
+        .status { margin: 10px 0; padding: 10px; border-radius: 5px; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 5px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>Debug Authentication Flow</h1>
+    
+    <div class="debug-section">
+        <h3>Current Authentication State</h3>
+        <button onclick="checkAuthState()">Check Auth State</button>
+        <button onclick="clearAuth()">Clear Auth</button>
+        <div id="authState"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h3>Simulate Login</h3>
+        <button onclick="simulateLogin()">Simulate Login</button>
+        <button onclick="simulatePartialLogin()">Simulate Partial Login (Token only)</button>
+        <div id="loginResult"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h3>Test Profile Access Logic</h3>
+        <button onclick="testProfileLogic()">Test Profile Access Logic</button>
+        <div id="profileLogic"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h3>Console Logs</h3>
+        <button onclick="showConsoleLogs()">Show Recent Console Logs</button>
+        <div id="consoleLogs"></div>
+    </div>
+
+    <script>
+        function checkAuthState() {
+            const userData = localStorage.getItem('userData');
+            const accessToken = localStorage.getItem('Access');
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+            
+            const result = `
+                <div class="status ${(userData && accessToken) ? 'success' : 'error'}">
+                    <h4>LocalStorage State:</h4>
+                    <p><strong>User Data:</strong> ${userData ? 'Present' : 'Missing'}</p>
+                    <p><strong>Access Token:</strong> ${accessToken ? 'Present' : 'Missing'}</p>
+                    <p><strong>Is Logged In Flag:</strong> ${isLoggedIn}</p>
+                    
+                    <h4>Parsed User Data:</h4>
+                    <pre>${userData ? JSON.stringify(JSON.parse(userData), null, 2) : 'None'}</pre>
+                    
+                    <h4>Authentication Check:</h4>
+                    <p><strong>Has Both Token and UserData:</strong> ${(userData && accessToken) ? 'Yes' : 'No'}</p>
+                    <p><strong>Should Be Logged In:</strong> ${(userData && accessToken) ? 'Yes' : 'No'}</p>
+                </div>
+            `;
+            
+            document.getElementById('authState').innerHTML = result;
+        }
+        
+        function clearAuth() {
+            localStorage.removeItem('userData');
+            localStorage.removeItem('Access');
+            localStorage.removeItem('isLoggedIn');
+            document.getElementById('authState').innerHTML = '<div class="status warning">Authentication cleared!</div>';
+        }
+        
+        function simulateLogin() {
+            const userData = {
+                name: 'Test User',
+                email: 'test@example.com',
+                mobile: '9876543210',
+                profilePicture: '/Img/user.png',
+                createdAt: new Date().toISOString()
+            };
+            
+            localStorage.setItem('userData', JSON.stringify(userData));
+            localStorage.setItem('Access', 'test-token-' + Date.now());
+            localStorage.setItem('isLoggedIn', 'true');
+            
+            document.getElementById('loginResult').innerHTML = 
+                '<div class="status success">✅ Complete login simulation completed!</div>';
+            
+            checkAuthState();
+        }
+        
+        function simulatePartialLogin() {
+            // Only set token, no user data
+            localStorage.setItem('Access', 'test-token-' + Date.now());
+            localStorage.setItem('isLoggedIn', 'true');
+            
+            document.getElementById('loginResult').innerHTML = 
+                '<div class="status warning">⚠️ Partial login simulation (token only) completed!</div>';
+            
+            checkAuthState();
+        }
+        
+        function testProfileLogic() {
+            const userData = localStorage.getItem('userData');
+            const accessToken = localStorage.getItem('Access');
+            
+            const hasUserData = userData && Object.keys(JSON.parse(userData || '{}')).length > 0;
+            const hasToken = !!accessToken;
+            const shouldAllowProfile = hasUserData && hasToken;
+            
+            const result = `
+                <div class="status ${shouldAllowProfile ? 'success' : 'error'}">
+                    <h4>Profile Access Logic Test:</h4>
+                    <p><strong>Has User Data:</strong> ${hasUserData ? 'Yes' : 'No'}</p>
+                    <p><strong>Has Token:</strong> ${hasToken ? 'Yes' : 'No'}</p>
+                    <p><strong>Should Allow Profile Access:</strong> ${shouldAllowProfile ? 'Yes' : 'No'}</p>
+                    
+                    <h4>Logic:</h4>
+                    <pre>const userIsLoggedIn = isLoggedIn && userData;
+// Where isLoggedIn = true (from context)
+// And userData = ${userData ? 'present' : 'null'}</pre>
+                </div>
+            `;
+            
+            document.getElementById('profileLogic').innerHTML = result;
+        }
+        
+        function showConsoleLogs() {
+            // This would need to be implemented with a console interceptor
+            document.getElementById('consoleLogs').innerHTML = 
+                '<div class="status warning">Check the browser console for detailed logs</div>';
+        }
+        
+        // Auto-check on page load
+        window.onload = function() {
+            checkAuthState();
+        };
+    </script>
+</body>
+</html>

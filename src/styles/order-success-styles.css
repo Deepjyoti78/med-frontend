@@ -1,0 +1,392 @@
+/* Apple-Style Order Success Page */
+.apple-order-success-page {
+    background: #f5f5f7;
+    min-height: 100vh;
+    padding: 2rem 0;
+}
+
+/* Apple-Style Order Card */
+.apple-order-card {
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    padding: 2.5rem 3rem;
+    max-width: 900px;
+    margin: 0 auto;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Brand Header */
+.brand-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.brand-logo {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #1d1d1f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.logo-m {
+    background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+    color: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+/* Thank You Section */
+.thank-you-section {
+    text-align: center;
+    margin-bottom: 2.5rem;
+}
+
+.thank-you-title {
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: #1d1d1f;
+    margin: 0;
+    line-height: 1.2;
+}
+
+/* Two Column Layout */
+.order-content-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    margin-top: 2rem;
+}
+
+/* Left Column - Order Items */
+.order-items-column {
+    flex: 1;
+}
+
+.items-table {
+    border-top: 1px solid #d2d2d7;
+}
+
+.table-header {
+    display: flex;
+    justify-content: space-between;
+    padding: 1rem 0 0.75rem 0;
+    border-bottom: 1px solid #d2d2d7;
+    font-weight: 600;
+    color: #1d1d1f;
+    font-size: 0.9rem;
+}
+
+.product-column {
+    flex: 1;
+}
+
+.price-column {
+    text-align: right;
+    min-width: 80px;
+}
+
+.item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 0;
+    border-bottom: 1px solid #f5f5f7;
+}
+
+.item-row:last-child {
+    border-bottom: none;
+}
+
+.product-info {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    gap: 0.75rem;
+}
+
+.product-icon {
+    width: 24px;
+    height: 24px;
+    background: #f5f5f7;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #86868b;
+    font-size: 0.8rem;
+    overflow: hidden;
+}
+
+.product-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+.product-details {
+    flex: 1;
+}
+
+.product-name {
+    font-size: 1rem;
+    font-weight: 400;
+    color: #1d1d1f;
+    margin-bottom: 0.25rem;
+    line-height: 1.3;
+}
+
+.product-quantity {
+    font-size: 0.8rem;
+    color: #86868b;
+}
+
+.product-price {
+    font-size: 1rem;
+    font-weight: 400;
+    color: #1d1d1f;
+    text-align: right;
+    min-width: 80px;
+}
+
+/* Right Column - Order Summary */
+.order-summary-column {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* Order Summary Section */
+.order-summary-section {
+    padding-top: 1rem;
+    border-top: 1px solid #d2d2d7;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0;
+    font-size: 0.9rem;
+}
+
+.summary-row span:first-child {
+    color: #1d1d1f;
+    font-weight: 400;
+}
+
+.summary-row span:last-child {
+    color: #1d1d1f;
+    font-weight: 400;
+    text-align: right;
+}
+
+.discount-row {
+    color: #10B981;
+}
+
+.discount-row span {
+    color: #10B981;
+}
+
+.total-row {
+    font-size: 1.1rem;
+    font-weight: 600;
+    padding-top: 0.75rem;
+    border-top: 1px solid #d2d2d7;
+    margin-top: 0.5rem;
+}
+
+.total-row span:first-child {
+    font-weight: 600;
+}
+
+.total-row span:last-child {
+    font-weight: 600;
+}
+
+/* Shipping Info Section */
+.shipping-info-section {
+    padding-top: 1rem;
+    border-top: 1px solid #d2d2d7;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0;
+    font-size: 0.9rem;
+}
+
+.info-label {
+    color: #1d1d1f;
+    font-weight: 400;
+}
+
+.info-value {
+    color: #1d1d1f;
+    font-weight: 400;
+    text-align: right;
+}
+
+/* Track Order Section */
+.track-order-section {
+    text-align: center;
+    padding-top: 1rem;
+    border-top: 1px solid #d2d2d7;
+}
+
+.track-order-btn {
+    background: #1d1d1f;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 0.75rem 2rem;
+    font-size: 1rem;
+    font-weight: 400;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-bottom: 1rem;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.track-order-btn:hover {
+    background: #424245;
+    transform: translateY(-1px);
+}
+
+.track-id {
+    font-size: 0.8rem;
+    color: #86868b;
+    font-weight: 400;
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+    .apple-order-card {
+        max-width: 800px;
+        padding: 2rem 2.5rem;
+    }
+}
+
+@media (max-width: 992px) {
+    .order-content-layout {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+    
+    .order-summary-column {
+        order: -1;
+    }
+}
+
+@media (max-width: 768px) {
+    .apple-order-card {
+        padding: 1.5rem 1.5rem;
+        margin: 0 1rem;
+        max-width: 100%;
+    }
+    
+    .thank-you-title {
+        font-size: 1.5rem;
+    }
+    
+    .brand-logo {
+        font-size: 1.25rem;
+    }
+    
+    .logo-m {
+        width: 28px;
+        height: 28px;
+        font-size: 1rem;
+    }
+    
+    .item-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+    
+    .product-price {
+        align-self: flex-end;
+    }
+    
+    .info-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.25rem;
+    }
+    
+    .info-value {
+        text-align: left;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .apple-order-card {
+        padding: 1.5rem 1rem;
+    }
+    
+    .thank-you-title {
+        font-size: 1.25rem;
+    }
+    
+    .table-header {
+        font-size: 0.8rem;
+    }
+    
+    .product-name {
+        font-size: 0.9rem;
+    }
+    
+    .product-price {
+        font-size: 0.9rem;
+    }
+    
+    .summary-row {
+        font-size: 0.8rem;
+    }
+    
+    .total-row {
+        font-size: 1rem;
+    }
+    
+    .track-order-btn {
+        padding: 0.625rem 1.5rem;
+        font-size: 0.9rem;
+    }
+}
+
+
+/* Loading State */
+.loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 300px;
+}
+
+.loading .spinner-border {
+    width: 3rem;
+    height: 3rem;
+    color: #10B981;
+}
+
+.loading p {
+    margin-top: 1rem;
+    color: #86868b;
+    font-size: 1rem;
+}

@@ -1,0 +1,535 @@
+[
+  {
+    "id": "TC001",
+    "title": "OTP Generation and Verification Success",
+    "description": "Verify that OTP is successfully generated and sent to the given phone number and user can authenticate with the correct OTP, leading to JWT token issuance and session establishment.",
+    "category": "functional",
+    "priority": "High",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to login page"
+      },
+      {
+        "type": "action",
+        "description": "Input valid phone number and request OTP"
+      },
+      {
+        "type": "assertion",
+        "description": "Confirm OTP is sent successfully"
+      },
+      {
+        "type": "action",
+        "description": "Input correct received OTP"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify JWT token is issued and user is authenticated with session established"
+      }
+    ]
+  },
+  {
+    "id": "TC002",
+    "title": "OTP Verification Failure with Incorrect OTP",
+    "description": "Verify that incorrect OTP input during login results in authentication failure with appropriate error message.",
+    "category": "error handling",
+    "priority": "High",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to login page"
+      },
+      {
+        "type": "action",
+        "description": "Input valid phone number and request OTP"
+      },
+      {
+        "type": "action",
+        "description": "Input incorrect OTP"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify authentication is rejected and error message is displayed"
+      }
+    ]
+  },
+  {
+    "id": "TC003",
+    "title": "Medicine Catalog Category Browsing",
+    "description": "Verify users can browse medicine products correctly filtered by selected categories with proper display of products.",
+    "category": "functional",
+    "priority": "High",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to medicine catalog page"
+      },
+      {
+        "type": "action",
+        "description": "Select a medicine category"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify displayed products belong only to the selected category"
+      },
+      {
+        "type": "action",
+        "description": "Select another category"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify displayed products update accordingly"
+      }
+    ]
+  },
+  {
+    "id": "TC004",
+    "title": "Medicine Search Functionality",
+    "description": "Verify that the search bar correctly filters medicines based on valid search queries and displays relevant results.",
+    "category": "functional",
+    "priority": "High",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to medicine catalog page"
+      },
+      {
+        "type": "action",
+        "description": "Input valid search keyword into search bar"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify only medicines relevant to the search keyword are displayed"
+      },
+      {
+        "type": "action",
+        "description": "Input search keyword with no matching products"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify no results message is shown"
+      }
+    ]
+  },
+  {
+    "id": "TC005",
+    "title": "Add Medicine to Cart and Backend Sync",
+    "description": "Verify a product can be added to the cart, cart UI updates, cart state persists locally, and backend is synchronized.",
+    "category": "functional",
+    "priority": "High",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to a medicine product detail page"
+      },
+      {
+        "type": "action",
+        "description": "Click 'Add to Cart' button"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify item appears in cart UI with correct quantity"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify cart data is saved in localStorage"
+      },
+      {
+        "type": "assertion",
+        "description": "Confirm backend API call for adding item to cart is successful"
+      }
+    ]
+  },
+  {
+    "id": "TC006",
+    "title": "Remove Item from Cart and Backend Sync",
+    "description": "Verify removing an item from the cart updates the UI, local storage, and backend correctly.",
+    "category": "functional",
+    "priority": "High",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Add item(s) to cart"
+      },
+      {
+        "type": "action",
+        "description": "Remove an item from cart"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify removed item disappears from cart UI"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify cart data update in localStorage correctly reflects removal"
+      },
+      {
+        "type": "assertion",
+        "description": "Confirm backend API call for item removal is successful"
+      }
+    ]
+  },
+  {
+    "id": "TC007",
+    "title": "Update Cart Item Quantity and Synchronization",
+    "description": "Verify that increasing or decreasing cart item quantity updates UI, persists locally, and syncs correctly with backend including edge cases of minimum and maximum quantity.",
+    "category": "functional",
+    "priority": "High",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Add product to cart"
+      },
+      {
+        "type": "action",
+        "description": "Increment item quantity"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify UI quantity updated and reflected correctly"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify backend quantity update API called and successful"
+      },
+      {
+        "type": "action",
+        "description": "Decrement item quantity to minimum limit (e.g. 1)"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify quantity does not go below minimum allowed"
+      }
+    ]
+  },
+  {
+    "id": "TC008",
+    "title": "Complete Checkout Flow with Razorpay Payment",
+    "description": "Verify user can complete the multi-step checkout flow, including address selection, coupon application, Razorpay payment processing, and order placement with success confirmation.",
+    "category": "functional",
+    "priority": "High",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Add items to cart and proceed to checkout"
+      },
+      {
+        "type": "action",
+        "description": "Select or add billing/shipping address"
+      },
+      {
+        "type": "action",
+        "description": "Apply a valid coupon code and verify discount reflected"
+      },
+      {
+        "type": "action",
+        "description": "Choose Razorpay as payment method"
+      },
+      {
+        "type": "action",
+        "description": "Complete Razorpay payment successfully"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify order confirmation page is displayed with correct order details"
+      },
+      {
+        "type": "assertion",
+        "description": "Confirm backend order creation and payment status are successful"
+      }
+    ]
+  },
+  {
+    "id": "TC009",
+    "title": "Complete Checkout Flow with Cash On Delivery (COD)",
+    "description": "Verify user can complete the checkout flow using COD option with address selection, coupon code application, and order placement with confirmation.",
+    "category": "functional",
+    "priority": "High",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Add items to cart and proceed to checkout"
+      },
+      {
+        "type": "action",
+        "description": "Select or add billing/shipping address"
+      },
+      {
+        "type": "action",
+        "description": "Apply a valid coupon code and verify discount reflected"
+      },
+      {
+        "type": "action",
+        "description": "Choose Cash On Delivery as payment method"
+      },
+      {
+        "type": "action",
+        "description": "Place order"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify order confirmation page is displayed with correct order details"
+      },
+      {
+        "type": "assertion",
+        "description": "Confirm backend order creation with COD payment type"
+      }
+    ]
+  },
+  {
+    "id": "TC010",
+    "title": "Order Tracking Status Updates",
+    "description": "Verify that the user can view real-time updates of their order status on the order tracking page and history reflects previous orders correctly.",
+    "category": "functional",
+    "priority": "High",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Login and navigate to order tracking page for an active order"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify current status and progress indicator reflect the order’s real-time status"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to order history"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify all past orders with details are displayed accurately"
+      }
+    ]
+  },
+  {
+    "id": "TC011",
+    "title": "Lab Test Booking with Appointment Slot Selection",
+    "description": "Verify users can browse test categories, view test details, select appointment time slots, and complete booking with confirmation.",
+    "category": "functional",
+    "priority": "High",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to lab test services page"
+      },
+      {
+        "type": "action",
+        "description": "Select a test category"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify list of tests belonging to the category is shown"
+      },
+      {
+        "type": "action",
+        "description": "Select a test to view details"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify test description and price are displayed"
+      },
+      {
+        "type": "action",
+        "description": "Choose appointment date and available time slot"
+      },
+      {
+        "type": "action",
+        "description": "Confirm booking"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify booking confirmation page is shown with appointment details"
+      }
+    ]
+  },
+  {
+    "id": "TC012",
+    "title": "User Profile Editing and Address CRUD Operations",
+    "description": "Verify user can successfully edit personal details, add, update, and delete addresses with immediate persistence and reflected changes.",
+    "category": "functional",
+    "priority": "High",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to user profile page"
+      },
+      {
+        "type": "action",
+        "description": "Edit personal information (name, email etc.) and save"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify changes are saved and displayed correctly"
+      },
+      {
+        "type": "action",
+        "description": "Add a new address with all required fields and save"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify new address appears in address list"
+      },
+      {
+        "type": "action",
+        "description": "Update an existing address and save"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify updated address info is displayed"
+      },
+      {
+        "type": "action",
+        "description": "Delete an address"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify address is removed from the address list"
+      }
+    ]
+  },
+  {
+    "id": "TC013",
+    "title": "Wishlist Add and Remove Product",
+    "description": "Verify users can add and remove products to/from wishlist with state persistence and UI updates.",
+    "category": "functional",
+    "priority": "Medium",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to product detail page"
+      },
+      {
+        "type": "action",
+        "description": "Click 'Add to Wishlist' button"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify product is added to wishlist and UI changes accordingly"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to wishlist page and verify product presence"
+      },
+      {
+        "type": "action",
+        "description": "Remove product from wishlist"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify product is removed from wishlist and UI updates"
+      }
+    ]
+  },
+  {
+    "id": "TC014",
+    "title": "Coupon Code Application and Discount Calculation",
+    "description": "Verify valid coupon codes apply correct discounts and price updates in real-time during checkout, and invalid coupons show error.",
+    "category": "functional",
+    "priority": "High",
+    "steps": [
+      {
+        "type": "action",
+        "description": "At checkout, enter a valid coupon code"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify discount is applied and total price is updated instantly"
+      },
+      {
+        "type": "action",
+        "description": "Enter an invalid or expired coupon code"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify error message is displayed and no discount applied"
+      }
+    ]
+  },
+  {
+    "id": "TC015",
+    "title": "API Error Handling and Fallback Mechanism",
+    "description": "Verify that when backend APIs fail or timeout, the application gracefully handles errors by showing error messages and fallback to cached or mock data where applicable.",
+    "category": "error handling",
+    "priority": "High",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Simulate backend API failure for product catalog fetch"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify user sees appropriate error notification and cached data is loaded if available"
+      },
+      {
+        "type": "action",
+        "description": "Simulate API failure during cart synchronization"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify error handling UI is shown and local cart data remains accessible"
+      }
+    ]
+  },
+  {
+    "id": "TC016",
+    "title": "Responsive UI Adaptation Across Devices",
+    "description": "Verify application UI adapts correctly across multiple screen sizes including mobile, tablet, and desktop maintaining accessibility and consistent theme.",
+    "category": "ui",
+    "priority": "Medium",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Load homepage on desktop screen"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify UI layout, hero section, header and product listings render correctly and are accessible"
+      },
+      {
+        "type": "action",
+        "description": "Resize viewport to tablet dimensions"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify UI components reflow appropriately without clipping or overlapping"
+      },
+      {
+        "type": "action",
+        "description": "Load application on mobile viewport"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify mobile-first layout appears with proper menu, navigation, and responsive controls"
+      }
+    ]
+  },
+  {
+    "id": "TC017",
+    "title": "Protected Routes and Authentication Guard",
+    "description": "Verify that protected pages such as checkout, profile, order history are accessible only to authenticated users and unauthenticated access redirects to login.",
+    "category": "security",
+    "priority": "High",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Try to access checkout page when logged out"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify redirection to login page happens"
+      },
+      {
+        "type": "action",
+        "description": "Perform login via OTP successfully"
+      },
+      {
+        "type": "action",
+        "description": "Access checkout and profile pages again"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify all protected pages load without redirection"
+      }
+    ]
+  }
+]

@@ -1,0 +1,154 @@
+{
+  "tech_stack": [
+    "JavaScript",
+    "React",
+    "Vite",
+    "React Router",
+    "Bootstrap",
+    "CSS3",
+    "HTML5",
+    "Django REST Framework",
+    "PostgreSQL",
+    "JWT Authentication",
+    "Razorpay",
+    "Context API"
+  ],
+  "features": [
+    {
+      "name": "User Authentication",
+      "description": "OTP-based authentication system with phone number verification and JWT token management",
+      "files": [
+        "src/context/OTPService.js",
+        "src/context/UserContext.jsx",
+        "src/context/UserService.jsx",
+        "src/components/LoginModal.jsx"
+      ]
+    },
+    {
+      "name": "E-Commerce Product Management",
+      "description": "Medicine catalog with product browsing, search, categories, and product details",
+      "files": [
+        "src/components/ProductList.jsx",
+        "src/components/DailyProducts.jsx",
+        "src/pages/Product.jsx",
+        "src/context/Datacontext.jsx"
+      ]
+    },
+    {
+      "name": "Shopping Cart System",
+      "description": "Add to cart, remove items, quantity updates, cart persistence with backend sync",
+      "files": [
+        "src/context/Cartcontext.jsx",
+        "src/components/cartPage/CartItem.jsx",
+        "src/pages/Cart.jsx",
+        "src/components/AddToCartButton.jsx"
+      ]
+    },
+    {
+      "name": "Checkout and Payment",
+      "description": "Order placement, billing address, payment integration with Razorpay and COD",
+      "files": [
+        "src/pages/Checkout.jsx",
+        "src/components/CheckoutFlow.jsx",
+        "src/components/PaymentIntegration.jsx"
+      ]
+    },
+    {
+      "name": "Order Management",
+      "description": "Order tracking, order history, order success page with status updates",
+      "files": [
+        "src/pages/OrderTracking.jsx",
+        "src/pages/OrderSuccess.jsx",
+        "src/components/OrderHistory.jsx",
+        "src/context/OrderService.jsx"
+      ]
+    },
+    {
+      "name": "Lab Test Booking",
+      "description": "Diagnostic test scheduling, test categories, appointment booking system",
+      "files": [
+        "src/pages/LabBooking.jsx",
+        "src/pages/BookTest.jsx",
+        "src/pages/TestServices.jsx",
+        "src/components/LabBookingComponent.jsx",
+        "src/context/LabContext.jsx",
+        "src/context/LabBookingContext.jsx"
+      ]
+    },
+    {
+      "name": "User Profile Management",
+      "description": "User profile editing, address management, order history viewing",
+      "files": [
+        "src/pages/UserProfile.jsx",
+        "src/components/EditProfileModal.jsx",
+        "src/components/AddressManagement.jsx",
+        "src/components/AddressForm.jsx",
+        "src/context/ProfileService.jsx",
+        "src/context/AddressService.jsx"
+      ]
+    },
+    {
+      "name": "Wishlist System",
+      "description": "Add/remove items from wishlist, wishlist persistence and management",
+      "files": [
+        "src/context/Wishlistcontext.jsx",
+        "src/components/WishlistButton.jsx"
+      ]
+    },
+    {
+      "name": "Coupon System",
+      "description": "Coupon code application, discount calculation, real-time price updates",
+      "files": [
+        "src/context/CouponContext.jsx",
+        "src/components/CouponInput.jsx"
+      ]
+    },
+    {
+      "name": "Modern UI Components",
+      "description": "Responsive header, hero section, navigation, modals, and modern design system",
+      "files": [
+        "src/components/ModernHeader.jsx",
+        "src/components/ModernHero.jsx",
+        "src/components/ModernHeader.css",
+        "src/components/common/LoadingSpinner.jsx",
+        "src/components/ErrorBoundary.jsx"
+      ]
+    },
+    {
+      "name": "API Integration",
+      "description": "Centralized API service for backend communication with error handling and fallbacks",
+      "files": [
+        "src/context/ApiService.jsx",
+        "src/context/FakeOTPService.js"
+      ]
+    },
+    {
+      "name": "Responsive Design",
+      "description": "Mobile-first responsive design with CSS Grid, Flexbox, and media queries",
+      "files": [
+        "src/styles/",
+        "src/App.css",
+        "src/index.css",
+        "src/components/LabBookingComponent.css",
+        "src/components/CartNotification.css"
+      ]
+    },
+    {
+      "name": "State Management",
+      "description": "Global state management using React Context API for user, cart, wishlist, and app state",
+      "files": [
+        "src/context/",
+        "src/hooks/"
+      ]
+    },
+    {
+      "name": "Routing and Navigation",
+      "description": "Client-side routing with React Router for page navigation and protected routes",
+      "files": [
+        "src/App.jsx",
+        "src/components/common/ProtectedRoute.jsx"
+      ]
+    }
+  ]
+}
+

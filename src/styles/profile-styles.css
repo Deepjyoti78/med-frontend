@@ -1,0 +1,362 @@
+/* Enhanced Profile Page Styles with UX Improvements */
+
+/* Transition Effects */
+.transition-card {
+    transition: all 0.3s ease;
+}
+
+.transition-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* Custom Tab Styling */
+.custom-tabs .nav-link {
+    border: none !important;
+    background: transparent !important;
+    color: #6c757d !important;
+    font-weight: 500 !important;
+    padding: 12px 20px !important;
+    border-radius: 8px !important;
+    transition: all 0.2s ease !important;
+    margin-right: 4px !important;
+}
+
+.custom-tabs .nav-link:hover {
+    background: #f8f9fa !important;
+    color: #333 !important;
+    transform: translateY(-1px);
+}
+
+.custom-tabs .nav-link.active {
+    background: #e3f2fd !important;
+    color: #1976d2 !important;
+    border-bottom: 2px solid #1976d2 !important;
+    box-shadow: 0 2px 8px rgba(25, 118, 210, 0.15);
+}
+
+/* Enhanced Button Styling */
+.btn {
+    transition: all 0.2s ease;
+    border-radius: 8px;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.btn-primary:hover {
+    box-shadow: 0 4px 12px rgba(13, 110, 253, 0.4);
+}
+
+.btn-outline-primary:hover {
+    box-shadow: 0 4px 12px rgba(13, 110, 253, 0.25);
+}
+
+/* Profile Picture Hover Effect */
+.profile-picture-hover {
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.profile-picture-hover:hover {
+    transform: scale(1.05);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+/* Card Enhancements */
+.card {
+    transition: all 0.3s ease;
+    border-radius: 12px;
+}
+
+.card:hover {
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+/* Badge Animations */
+.badge {
+    transition: all 0.2s ease;
+}
+
+.badge:hover {
+    transform: scale(1.05);
+}
+
+/* Interactive Elements */
+.interactive-element {
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.interactive-element:hover {
+    color: #007bff;
+    transform: scale(1.02);
+}
+
+/* Copy Button Styling */
+.copy-btn {
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.copy-btn:hover {
+    opacity: 1 !important;
+    color: #007bff !important;
+}
+
+/* Show copy button on hover of parent */
+.address-card:hover .copy-btn,
+.profile-info:hover .copy-btn {
+    opacity: 1;
+}
+
+/* Status Icons */
+.status-icon {
+    transition: all 0.3s ease;
+}
+
+.status-icon:hover {
+    transform: scale(1.1);
+}
+
+/* Empty State Styling */
+.empty-state {
+    text-align: center;
+    padding: 3rem 2rem;
+    transition: all 0.3s ease;
+}
+
+.empty-state:hover {
+    transform: translateY(-5px);
+}
+
+.empty-state-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+    font-size: 2rem;
+    transition: all 0.3s ease;
+}
+
+.empty-state:hover .empty-state-icon {
+    transform: scale(1.1);
+}
+
+/* Stats Cards */
+.stats-card {
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.stats-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+.stats-card:active {
+    transform: translateY(-1px);
+}
+
+/* Order and Lab Test Cards */
+.order-card, .lab-test-card {
+    transition: all 0.3s ease;
+}
+
+.order-card:hover, .lab-test-card:hover {
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    transform: translateY(-2px);
+}
+
+/* Address Cards */
+.address-card {
+    transition: all 0.3s ease;
+}
+
+.address-card:hover {
+    border-color: #007bff !important;
+    box-shadow: 0 8px 25px rgba(0, 123, 255, 0.15);
+    transform: translateY(-2px);
+}
+
+.address-card.default {
+    border-color: #007bff;
+    box-shadow: 0 4px 15px rgba(0, 123, 255, 0.1);
+}
+
+/* Loading Animation */
+@keyframes pulse {
+    0% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
+    100% {
+        opacity: 1;
+    }
+}
+
+.loading-pulse {
+    animation: pulse 2s infinite;
+}
+
+/* Fade In Animation */
+.fade-in {
+    animation: fadeIn 0.6s ease-in;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Slide Up Animation */
+.slide-up {
+    animation: slideUp 0.5s ease-out;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Tooltip Styling */
+.tooltip {
+    font-size: 0.875rem;
+}
+
+.tooltip-inner {
+    background-color: #333;
+    border-radius: 6px;
+    padding: 8px 12px;
+}
+
+/* Responsive Enhancements */
+@media (max-width: 768px) {
+    .transition-card:hover {
+        transform: none;
+    }
+    
+    .custom-tabs .nav-link {
+        padding: 10px 15px !important;
+        font-size: 0.9rem !important;
+    }
+    
+    .stats-card:hover {
+        transform: none;
+    }
+    
+    .address-card:hover {
+        transform: none;
+    }
+}
+
+/* Focus States */
+.btn:focus, .form-control:focus {
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+
+/* Success/Error States */
+.success-fade {
+    animation: successFade 2s ease-in-out;
+}
+
+@keyframes successFade {
+    0% {
+        background-color: #d4edda;
+        border-color: #c3e6cb;
+    }
+    100% {
+        background-color: transparent;
+        border-color: #dee2e6;
+    }
+}
+
+.error-shake {
+    animation: errorShake 0.5s ease-in-out;
+}
+
+@keyframes errorShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+/* Hover Effects for Icons */
+.icon-hover {
+    transition: all 0.2s ease;
+}
+
+.icon-hover:hover {
+    transform: scale(1.2);
+    color: #007bff;
+}
+
+/* Progress Bar Animation */
+.progress-bar {
+    transition: width 0.6s ease;
+}
+
+/* Tab Content Animation */
+.tab-content {
+    animation: fadeIn 0.3s ease-in;
+}
+
+/* Card Header Styling */
+.card-header {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-bottom: 1px solid #dee2e6;
+    border-radius: 12px 12px 0 0 !important;
+}
+
+/* Enhanced Shadow System */
+.shadow-soft {
+    box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08) !important;
+}
+
+.shadow-medium {
+    box-shadow: 0 4px 25px rgba(0, 0, 0, 0.1) !important;
+}
+
+.shadow-strong {
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.12) !important;
+}

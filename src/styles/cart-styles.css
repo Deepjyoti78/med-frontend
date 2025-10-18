@@ -1,0 +1,592 @@
+/* Ultra Clean Minimal Cart Page Styles */
+.minimal-cart-page {
+    background-color: #f8f9fa;
+    min-height: 100vh;
+    padding: 1.5rem 0;
+}
+
+/* Section Titles */
+.cart-section-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #1a1a1a;
+    letter-spacing: -0.025em;
+    margin-bottom: 1.5rem;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Cart Items Section */
+.cart-items-section {
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.cart-items-list {
+    margin-bottom: 0;
+}
+
+/* Cart Item Row - Compact Design */
+.cart-item-row {
+    display: grid;
+    grid-template-columns: 24px 80px 1fr auto auto;
+    gap: 1rem;
+    align-items: center;
+    padding: 1rem 0;
+    border-bottom: 1px solid #f0f0f0;
+    transition: all 0.2s ease;
+}
+
+.cart-item-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.cart-item-row:hover {
+    background-color: #fafafa;
+    margin: 0 -1.5rem;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+    border-radius: 6px;
+}
+
+/* Remove Button */
+.remove-btn-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.remove-btn {
+    background: none;
+    border: none;
+    color: #999;
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 50%;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    font-size: 12px;
+}
+
+.remove-btn:hover {
+    background-color: #f5f5f5;
+    color: #e74c3c;
+    transform: scale(1.1);
+}
+
+/* Product Image - Smaller */
+.product-image-container {
+    position: relative;
+    width: 80px;
+    height: 80px;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+}
+
+.product-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.2s ease;
+}
+
+.product-image:hover {
+    transform: scale(1.05);
+}
+
+/* Product Details - Compact */
+.product-details {
+    min-width: 0;
+    padding-right: 0.75rem;
+}
+
+.product-name {
+    font-size: 1rem;
+    font-weight: 500;
+    color: #1a1a1a;
+    margin-bottom: 0.25rem;
+    line-height: 1.3;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.product-variant {
+    font-size: 0.8rem;
+    color: #666;
+    font-weight: 400;
+    line-height: 1.2;
+    margin-bottom: 0.5rem;
+}
+
+.product-price {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #1a1a1a;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Price Options - Simplified */
+.price-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 100px;
+}
+
+.price-option {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    cursor: pointer;
+    padding: 0.375rem;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+    border: 1px solid transparent;
+    font-size: 0.8rem;
+}
+
+.price-option:hover {
+    background-color: #f8f9fa;
+}
+
+.price-option.selected {
+    background-color: #e3f2fd;
+    border-color: #2196f3;
+}
+
+.price-option input[type="radio"] {
+    margin: 0;
+    accent-color: #2196f3;
+    transform: scale(0.8);
+}
+
+.price-text {
+    font-size: 0.8rem;
+    color: #1a1a1a;
+    font-weight: 500;
+}
+
+.price-option.selected .price-text {
+    font-weight: 600;
+    color: #1976d2;
+}
+
+/* Quantity Controls - Compact */
+.quantity-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 90px;
+    justify-content: center;
+}
+
+.qty-btn {
+    background: #ffffff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: #666;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.qty-btn:hover {
+    background: #f8f9fa;
+    border-color: #999;
+    color: #333;
+    transform: scale(1.05);
+}
+
+.qty-btn:active {
+    transform: scale(0.95);
+}
+
+.qty-btn.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: #f5f5f5;
+    color: #999;
+}
+
+.qty-btn.disabled:hover {
+    transform: none;
+    background: #f5f5f5;
+    border-color: #ddd;
+    color: #999;
+}
+
+.qty-display {
+    min-width: 30px;
+    text-align: center;
+    font-weight: 600;
+    color: #1a1a1a;
+    font-size: 0.9rem;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Total Price - Compact */
+.total-price {
+    text-align: right;
+    min-width: 80px;
+}
+
+.price-main {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #1a1a1a;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Coupon Section - Compact */
+.coupon-section {
+    background: #f8f9fa;
+    padding: 1rem;
+    border-radius: 6px;
+    margin-bottom: 1.5rem;
+    border: 1px solid #e9ecef;
+}
+
+.coupon-text {
+    font-size: 0.9rem;
+    color: #495057;
+    margin-bottom: 0.75rem;
+    font-weight: 500;
+}
+
+.coupon-input-group {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.coupon-input {
+    flex-grow: 1;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    padding: 0.75rem;
+    font-size: 0.85rem;
+    transition: all 0.2s ease;
+    background: #ffffff;
+}
+
+.coupon-input:focus {
+    border-color: #2196f3;
+    box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.1);
+    outline: none;
+}
+
+.apply-btn {
+    background: #2196f3;
+    border: 1px solid #2196f3;
+    color: #ffffff;
+    padding: 0.75rem 1.25rem;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    letter-spacing: 0.025em;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.apply-btn:hover {
+    background: #1976d2;
+    border-color: #1976d2;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(33, 150, 243, 0.2);
+}
+
+.update-cart-link {
+    color: #666;
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 500;
+    transition: color 0.2s ease;
+}
+
+.update-cart-link:hover {
+    color: #333;
+    text-decoration: underline;
+}
+
+/* Cart Totals Section - Compact */
+.cart-totals-section {
+    background: #ffffff;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    padding: 1.5rem;
+    height: fit-content;
+    position: sticky;
+    top: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.totals-content {
+    margin-bottom: 1.5rem;
+}
+
+.total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.total-row:last-child {
+    border-bottom: none;
+}
+
+.total-label {
+    font-size: 0.85rem;
+    color: #666;
+    font-weight: 500;
+}
+
+.total-value {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #1a1a1a;
+}
+
+.final-total {
+    border-top: 2px solid #e9ecef;
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+}
+
+.final-total .total-label,
+.final-total .total-value {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #1a1a1a;
+}
+
+/* Discount Row Styles */
+.discount-row {
+    background-color: #f8f9fa;
+    border-radius: 4px;
+    margin: 0.5rem 0;
+    padding: 0.75rem;
+}
+
+.discount-row .total-label {
+    color: #28a745;
+    font-weight: 600;
+}
+
+.discount-value {
+    color: #28a745 !important;
+    font-weight: 700;
+}
+
+/* Checkout Actions */
+.checkout-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.checkout-btn {
+    background: #1a1a1a;
+    border: 1px solid #1a1a1a;
+    color: #ffffff;
+    padding: 0.875rem 1.5rem;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    letter-spacing: 0.025em;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    text-transform: uppercase;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.checkout-btn:hover {
+    background: #333;
+    border-color: #333;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.continue-link {
+    color: #666;
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-align: center;
+    transition: color 0.2s ease;
+    padding: 0.5rem;
+}
+
+.continue-link:hover {
+    color: #333;
+    text-decoration: underline;
+}
+
+/* Empty Cart */
+.empty-cart-container {
+    padding: 3rem 1.5rem;
+    text-align: center;
+}
+
+.empty-cart-image img {
+    opacity: 0.6;
+    max-width: 150px;
+    height: auto;
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+    .cart-item-row {
+        grid-template-columns: 24px 70px 1fr auto auto;
+        gap: 0.75rem;
+    }
+    
+    .product-image-container {
+        width: 70px;
+        height: 70px;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .minimal-cart-page {
+        padding: 1rem 0;
+    }
+    
+    .cart-items-section {
+        padding: 1rem;
+        margin-bottom: 1rem;
+    }
+    
+    .cart-totals-section {
+        position: static;
+        margin-top: 1.5rem;
+    }
+    
+    .cart-item-row {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+        padding: 1rem;
+        border: 1px solid #f0f0f0;
+        border-radius: 6px;
+        margin-bottom: 0.75rem;
+    }
+    
+    .product-details {
+        padding-right: 0;
+        margin-bottom: 0.75rem;
+    }
+    
+    .price-options {
+        min-width: auto;
+        margin-bottom: 0.75rem;
+    }
+    
+    .quantity-controls {
+        justify-content: flex-start;
+        margin-bottom: 0.75rem;
+    }
+    
+    .total-price {
+        text-align: left;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .minimal-cart-page {
+        padding: 0.75rem 0;
+    }
+    
+    .cart-items-section {
+        padding: 0.75rem;
+        margin-bottom: 0.75rem;
+    }
+    
+    .cart-section-title {
+        font-size: 1.25rem;
+        margin-bottom: 1rem;
+    }
+    
+    .cart-item-row {
+        padding: 0.75rem;
+    }
+    
+    .product-image-container {
+        width: 60px;
+        height: 60px;
+    }
+    
+    .coupon-input-group {
+        flex-direction: column;
+    }
+    
+    .apply-btn {
+        align-self: flex-start;
+    }
+    
+    .cart-totals-section {
+        padding: 1rem;
+    }
+}
+
+/* Loading States */
+.loading {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+/* Animation */
+.cart-item-row {
+    transition: all 0.3s ease;
+}
+
+/* Focus States */
+.qty-btn:focus,
+.remove-btn:focus,
+.apply-btn:focus,
+.checkout-btn:focus {
+    outline: 2px solid #2196f3;
+    outline-offset: 2px;
+}
+
+/* Smooth transitions */
+* {
+    transition: all 0.2s ease;
+}
+
+/* Custom scrollbar */
+.cart-items-list::-webkit-scrollbar {
+    width: 4px;
+}
+
+.cart-items-list::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+.cart-items-list::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+}
+
+.cart-items-list::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}

@@ -1,0 +1,18 @@
+{
+  "status": "commited",
+  "type": "frontend",
+  "scope": "codebase",
+  "localEndpoint": "http://localhost:5173",
+  "loginUser": "test@example.com",
+  "loginPassword": "123456",
+  "executionArgs": {
+    "projectName": "Medicine-project",
+    "projectPath": "C:\\Users\\deepjyoti\\Desktop\\Medicine-project",
+    "testIds": [],
+    "additionalInstruction": "Test the complete MediCare healthcare e-commerce platform including user authentication, product browsing, cart functionality, checkout process, order tracking, lab booking, and profile management. Focus on responsive design, user experience, and all interactive elements.",
+    "envs": {
+      "API_KEY": "sk-user-znKv3XqdaczZ529YqUacZ3nWkZTYyND2Adl1dqPCDmJILj696S0PHM5WT6bC1oL4nzd5-3FlZeFujkkxRr0wZbEZzNln4rhIamJIGzESrttgXa0mUugWC9qo81YV-TaRlRQ"
+    }
+  },
+  "proxy": "http://de62281c-801b-4516-b8eb-f33848aec25d:mWCkVnhzYswgeYXmrimIl0OEaCIkyi5m@tun.testsprite.com:8080"
+}

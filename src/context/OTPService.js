@@ -112,45 +112,26 @@ class OTPService {
   }
 
   /**
-   * Test OTP for development (uses "123456")
+   * Test OTP for development (uses real API with "123456")
    * @param {string} mobile - Mobile number
-   * @returns {Promise} Mock successful response
+   * @returns {Promise} Real API response
    */
   async testOTP(mobile) {
-    console.log(`Test OTP: Using "123456" for mobile ${mobile}`);
-    return {
-      success: true,
-      message: 'Test OTP sent successfully (use 123456 to verify)'
-    };
+    console.log(`Test OTP: Sending real OTP request for mobile ${mobile}`);
+    // Use the real sendOTP method
+    return await this.sendOTP(mobile);
   }
 
   /**
-   * Test OTP verification for development
+   * Test OTP verification for development (uses real API)
    * @param {string} mobile - Mobile number
    * @param {string} otp - OTP code (should be "123456")
-   * @returns {Promise} Mock successful response with tokens
+   * @returns {Promise} Real API response with tokens
    */
   async testVerifyOTP(mobile, otp) {
-    if (otp === '123456') {
-      console.log(`Test OTP Verification: Success for mobile ${mobile}`);
-      return {
-        success: true,
-        tokens: {
-          access: `test_access_token_${Date.now()}`,
-          refresh: `test_refresh_token_${Date.now()}`
-        },
-        user: {
-          mobile: mobile,
-          created_at: new Date().toISOString()
-        },
-        message: 'OTP verified successfully'
-      };
-    } else {
-      return {
-        success: false,
-        message: 'Invalid OTP. Please use 123456 for testing.'
-      };
-    }
+    console.log(`Test OTP Verification: Using real API for mobile ${mobile} with OTP ${otp}`);
+    // Use the real verifyOTP method
+    return await this.verifyOTP(mobile, otp);
   }
 }
 

@@ -181,11 +181,16 @@ const ModernHero = () => {
                         </div>
 
                         <div className="hero-actions">
-                            <button className="btn-secondary">
-                                <span>Check More</span>
-                                <div className="btn-icon">→</div>
+                            <button 
+                                className="btn-secondary"
+                                onClick={() => navigate('/test-services')}
+                            >
+                                <span>Book Now</span>
                             </button>
-                            <button className="btn-primary">
+                            <button 
+                                className="btn-primary"
+                                onClick={() => navigate('/product')}
+                            >
                                 <span>Find Medicine</span>
                                 <div className="btn-icon">🔍</div>
                             </button>

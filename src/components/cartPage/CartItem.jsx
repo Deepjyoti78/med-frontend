@@ -2,65 +2,90 @@ import { Row, Col, Card, Button, InputGroup } from 'react-bootstrap';
 import { MdAdd } from "react-icons/md";
 import { RiSubtractLine } from "react-icons/ri";
 import { MdDeleteOutline } from "react-icons/md";
+import { FaTimes } from "react-icons/fa";
 
 const CartItem = ({ item, onQuantityChange, onRemove }) => {
+    const productPrice = item.product?.price || item.price || 0;
+    const subscriptionPrice = Math.round(productPrice * 0.9); // 10% discount for subscription
+
+    // Get concise description - remove long descriptions
+    const getConciseDescription = (description) => {
+        if (!description) return "";
+        // Keep only key info like pack size, quantity, etc.
+        const keyInfo = description.match(/(\d+\s*(ml|mg|g|tablets?|capsules?|pieces?))/gi);
+        return keyInfo ? keyInfo.join(" / ") : description.substring(0, 30) + "...";
+    };
 
     return (
-        <div className=''>
-            <Card className="CartCardSection mb-1 rounded-lg border-0">
-                <div className='CartCard'>
-                    <Card.Body className='py-0'>
-                        <Row className="align-items-center my-3">
-                            <Col xs={12} md={6} className="order-2 order-md-1">
-                                <div className='CartCardSectiontemplate'>
-                                    <div className='CartCardSectiontemplateImg'><img src="https://placehold.co/60x60/f8f9fa/dee2e6?text=Product" alt="Medicine" className="rounded-lg" /></div>
-                                    <div className='CartCardSectiontemplateTxt'>
-                                        <h5 style={{ color: "#00254E" }} className="mb-0 fw-bold">{item.name}</h5>
-                                        <small className="text-muted">{item.description}</small>
-                                        <p className="mb-0 text-muted">{item.details}</p>
+        <div className="cart-item-card">
+            <div className="cart-item-content">
+                {/* Remove Button */}
+                <button 
+                    className="remove-item-btn"
+                    onClick={() => onRemove(item.product?.id || item.id)}
+                >
+                    <FaTimes />
+                </button>
 
-                                        <div className='CartCardQuantity mt-3'>
-                                            <InputGroup style={{ width: "150px", justifyContent: "space-between" }}>
-                                                <Button
-                                                    variant="outline-secondary"
-                                                    onClick={() => onQuantityChange(item.id, item.quantity - 1)}
-                                                    disabled={item.quantity <= 1}
-                                                >
-                                                    <RiSubtractLine />
-                                                </Button>
-
-                                                <span>{item.quantity}</span>
-
-                                                <Button
-                                                    variant="outline-secondary"
-                                                    onClick={() => onQuantityChange(item.id, item.quantity + 1)}
-                                                >
-                                                    <MdAdd />
-                                                </Button>
-                                            </InputGroup>
-                                        </div>
-                                    </div>
-                                </div>
-                            </Col>
-
-                            <Col xs={12} md={6} className="CartRemoveBtn order-1 order-md-2" >
-                                <div className='CartRemoveBtnIcon'>
-                                    <Button
-                                        variant="link"
-                                        className="me-3 mb-3"
-                                        onClick={() => onRemove(item.id)}
-                                        aria-label="Remove item"
-                                    >
-                                        <MdDeleteOutline size={28} />
-                                    </Button>
-
-                                    <h4 className="mb-0 fw-bold">₹ {(item.price * item.quantity).toFixed(2)}</h4>
-                                </div>
-                            </Col>
-                        </Row>
-                    </Card.Body>
+                {/* Product Image */}
+                <div className="product-image">
+                    <img 
+                        src={item.product?.image_url || item.product?.image || "https://placehold.co/80x80/f8f9fa/dee2e6?text=Product"} 
+                        alt={item.product?.name || "Medicine"} 
+                        className="img-fluid"
+                    />
                 </div>
-            </Card>
+
+                {/* Product Details */}
+                <div className="product-details">
+                    <h5 className="product-name">
+                        {item.product?.name || item.name || "Product"}
+                    </h5>
+                    <p className="product-specs">
+                        {getConciseDescription(item.product?.description || item.description)} / x{item.quantity}
+                    </p>
+                    
+                    {/* Pricing Options */}
+                    <div className="pricing-options">
+                        <label className="pricing-option">
+                            <input type="radio" name={`pricing-${item.id}`} defaultChecked />
+                            <span className="price-label">₹{productPrice}</span>
+                        </label>
+                        <label className="pricing-option">
+                            <input type="radio" name={`pricing-${item.id}`} />
+                            <span className="price-label">₹{subscriptionPrice} / month</span>
+                        </label>
+                    </div>
+                </div>
+
+                {/* Quantity Control */}
+                <div className="quantity-section">
+                    <div className="quantity-control">
+                        <button
+                            className="quantity-btn decrease"
+                            onClick={() => onQuantityChange(item.id, 'remove')}
+                            disabled={item.quantity <= 1}
+                        >
+                            <RiSubtractLine />
+                        </button>
+                        
+                        <span className="quantity-number">{item.quantity}</span>
+                        
+                        <button
+                            className="quantity-btn increase"
+                            onClick={() => onQuantityChange(item.id, 'add')}
+                        >
+                            <MdAdd />
+                        </button>
+                    </div>
+                </div>
+
+                {/* Item Total */}
+                <div className="item-total-section">
+                    <div className="total-price">₹{item.subtotal || (productPrice * item.quantity).toFixed(2)}</div>
+                    <div className="unit-price">₹{productPrice}</div>
+                </div>
+            </div>
         </div>
     );
 };

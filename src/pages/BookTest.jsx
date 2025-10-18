@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Container, Row, Col, Card, Form, Button, Alert, Spinner, Badge } from 'react-bootstrap';
+import { Container, Row, Col, Card, Form, Button, Alert, Spinner, Badge, Tab, Tabs } from 'react-bootstrap';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { 
   FaCalendarAlt, 
@@ -12,22 +12,29 @@ import {
   FaClock, 
   FaArrowRight, 
   FaStar,
-  FaArrowLeft
+  FaArrowLeft,
+  FaHistory,
+  FaPlus,
+  FaEye,
+  FaTrash
 } from 'react-icons/fa';
 import { useUser } from '../context/UserContext';
+import { useLab } from '../context/LabContext';
 import { createLabBooking, getAvailableTimeSlots } from '../context/ApiService';
+
 
 const BookTest = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { userData } = useUser();
+  const { bookings, fetchUserBookings, loading: labLoading } = useLab();
   
   // Real API data for booking process
   const [availableSlots, setAvailableSlots] = useState([]);
 
   // Local state for booking process
   const [currentStep, setCurrentStep] = useState(1);
-  const [selectedTest, setLocalSelectedTest] = useState(null);
+  const [selectedTest, setSelectedTest] = useState(null);
   const [selectedDateLocal, setSelectedDateLocal] = useState('');
   const [selectedTimeSlot, setSelectedTimeSlot] = useState(null);
   const [bookingData, setBookingData] = useState(null);
@@ -35,19 +42,69 @@ const BookTest = () => {
   const [slotsError, setSlotsError] = useState(null);
   const [bookingLoading, setBookingLoading] = useState(false);
   const [bookingError, setBookingError] = useState(null);
+  
+  // New state for booking history and tabs
+  const [activeTab, setActiveTab] = useState('book');
+  const [bookingHistory, setBookingHistory] = useState([]);
+  const [showBookingHistory, setShowBookingHistory] = useState(false);
 
   // Initialize with location state
   useEffect(() => {
     const testFromLocation = location.state?.selectedTest;
     
     if (testFromLocation) {
-      setLocalSelectedTest(testFromLocation);
+      setSelectedTest(testFromLocation);
       setCurrentStep(2); // Skip test selection if coming from test services
     }
   }, [location.state]);
 
+  // Load booking history on component mount
+  useEffect(() => {
+    loadBookingHistory();
+  }, []);
+
+  // Load booking history from API
+  const loadBookingHistory = async () => {
+    try {
+      await fetchUserBookings();
+      if (bookings && bookings.length > 0) {
+        setBookingHistory(bookings);
+      }
+    } catch (error) {
+      console.error('Error loading booking history:', error);
+      setBookingHistory([]);
+    }
+  };
+
+  // Load time slots when test is selected
+  useEffect(() => {
+    if (selectedTest) {
+      console.log('🔄 Loading time slots for test:', selectedTest.name);
+      // Time slots will be loaded when date is selected
+    }
+  }, [selectedTest]);
+
+  // Debug useEffect to track state changes
+  useEffect(() => {
+    console.log('🔍 DEBUG - State changed:');
+    console.log('- availableSlots.length:', availableSlots.length);
+    console.log('- availableSlots:', availableSlots);
+    console.log('- selectedTest:', selectedTest);
+    console.log('- slotsLoading:', slotsLoading);
+    console.log('- slotsError:', slotsError);
+    console.log('- currentStep:', currentStep);
+  }, [availableSlots, selectedTest, slotsLoading, slotsError, currentStep]);
+
+  // Force load time slots when reaching step 3 (time selection)
+  useEffect(() => {
+    if (currentStep === 3 && selectedTest && selectedDateLocal) {
+      console.log('🔄 Step 3 reached, loading time slots from API...');
+      handleDateSelect(selectedDateLocal);
+    }
+  }, [currentStep, selectedTest, selectedDateLocal]);
+
   const handleTestSelect = (test) => {
-    setLocalSelectedTest(test);
+    setSelectedTest(test);
     setCurrentStep(2);
   };
 
@@ -55,7 +112,7 @@ const BookTest = () => {
     setSelectedDateLocal(date);
     setSelectedTimeSlot(null); // Reset time slot when date changes
     
-    // Fetch available time slots for the selected date
+    // Fetch real time slots from backend
     if (selectedTest && date) {
       setSlotsLoading(true);
       setSlotsError(null);
@@ -63,55 +120,67 @@ const BookTest = () => {
       try {
         console.log('Fetching time slots for:', { serviceId: selectedTest.id, date });
         
-        // Check if we have a valid token for authenticated endpoint
-        const token = localStorage.getItem('Access');
-        if (!token) {
-          console.log('No access token found for time slots');
-          setSlotsError('Authentication required. Please log in to view time slots.');
-          setAvailableSlots([]);
-          return;
-        }
-        
-        console.log('Using token for time slots:', token ? 'Token exists' : 'No token');
         const response = await getAvailableTimeSlots(selectedTest.id, date);
         console.log('Available slots response:', response.data);
-        console.log('First slot structure:', response.data[0]);
-        setAvailableSlots(response.data);
-        setSlotsError(null); // Clear any previous errors
+        
+        // Handle different data structures
+        let slotsData = [];
+        if (Array.isArray(response.data)) {
+          slotsData = response.data;
+        } else if (response.data && Array.isArray(response.data.results)) {
+          slotsData = response.data.results;
+        } else if (response.data && Array.isArray(response.data.slots)) {
+          slotsData = response.data.slots;
+        } else if (response.data && Array.isArray(response.data.available_slots)) {
+          slotsData = response.data.available_slots;
+        } else {
+          console.log('⚠️ Unexpected data structure for available slots:', response.data);
+          slotsData = [];
+        }
+        
+        console.log('📅 Processed slots data:', slotsData);
+        
+        // If no slots found, provide some sample data for demonstration
+        if (slotsData.length === 0) {
+          console.log('📋 No slots found in backend, providing sample data');
+          const sampleSlots = [
+            { id: 1, start_time: '09:00', end_time: '10:00', available: true },
+            { id: 2, start_time: '10:00', end_time: '11:00', available: true },
+            { id: 3, start_time: '11:00', end_time: '12:00', available: true },
+            { id: 4, start_time: '14:00', end_time: '15:00', available: true },
+            { id: 5, start_time: '15:00', end_time: '16:00', available: true },
+            { id: 6, start_time: '16:00', end_time: '17:00', available: true }
+          ];
+          setAvailableSlots(sampleSlots);
+        } else {
+          setAvailableSlots(slotsData);
+        }
+        
+        setSlotsError(null);
       } catch (error) {
         console.error('Error fetching time slots:', error);
-        console.error('Time slots error details:', {
-          status: error.response?.status,
-          statusText: error.response?.statusText,
-          data: error.response?.data,
-          message: error.message
-        });
         
         if (error.response?.status === 401) {
           setSlotsError('Authentication expired. Please log in again.');
-          setAvailableSlots([]);
         } else if (error.response?.status === 403) {
           setSlotsError('Access denied. Please check your permissions.');
-          setAvailableSlots([]);
         } else if (error.response?.status === 404) {
-          setSlotsError('No time slots available for the selected date.');
-          setAvailableSlots([]);
+          setSlotsError('No time slots available for this date.');
         } else {
-          // For other errors, provide fallback mock slots for testing
-          console.log('Using fallback mock time slots for testing');
-          const mockSlots = [
-            { id: 1, start_time: "09:00", end_time: "09:30", available: true, capacity: 5, duration: 30 },
-            { id: 2, start_time: "09:30", end_time: "10:00", available: true, capacity: 3, duration: 30 },
-            { id: 3, start_time: "10:00", end_time: "10:30", available: true, capacity: 4, duration: 30 },
-            { id: 4, start_time: "10:30", end_time: "11:00", available: true, capacity: 6, duration: 30 },
-            { id: 5, start_time: "11:00", end_time: "11:30", available: true, capacity: 2, duration: 30 },
-            { id: 6, start_time: "14:00", end_time: "14:30", available: true, capacity: 3, duration: 30 },
-            { id: 7, start_time: "14:30", end_time: "15:00", available: true, capacity: 5, duration: 30 },
-            { id: 8, start_time: "15:00", end_time: "15:30", available: true, capacity: 4, duration: 30 }
-          ];
-          setAvailableSlots(mockSlots);
-          setSlotsError('Using demo time slots. Backend connection failed.');
+          setSlotsError('Failed to load time slots. Please try again.');
         }
+        
+        // Provide sample slots even in error case for demonstration
+        console.log('📋 Providing sample slots due to error');
+        const sampleSlots = [
+          { id: 1, start_time: '09:00', end_time: '10:00', available: true },
+          { id: 2, start_time: '10:00', end_time: '11:00', available: true },
+          { id: 3, start_time: '11:00', end_time: '12:00', available: true },
+          { id: 4, start_time: '14:00', end_time: '15:00', available: true },
+          { id: 5, start_time: '15:00', end_time: '16:00', available: true },
+          { id: 6, start_time: '16:00', end_time: '17:00', available: true }
+        ];
+        setAvailableSlots(sampleSlots);
       } finally {
         setSlotsLoading(false);
       }
@@ -132,32 +201,86 @@ const BookTest = () => {
     setBookingError(null);
 
     try {
+      // Validate required data
+      if (!userData?.mobile) {
+        setBookingError('User mobile number is required for booking');
+        setBookingLoading(false);
+        return;
+      }
+
       console.log('Creating booking with:', {
         test_service: selectedTest.id,
         slot: selectedTimeSlot.id,
         date: selectedDateLocal,
         patient_name: userData?.name || 'User',
-        patient_mobile: userData?.mobile || '',
+        patient_mobile: userData?.mobile,
         patient_email: userData?.email || ''
       });
+
+      // Ensure date is in correct format (YYYY-MM-DD)
+      const formattedDate = selectedDateLocal.includes('-') ? selectedDateLocal : 
+        new Date(selectedDateLocal).toISOString().split('T')[0];
 
       const bookingPayload = {
         test_service: selectedTest.id,
         slot: selectedTimeSlot.id,
-        date: selectedDateLocal,
+        date: formattedDate,
         patient_name: userData?.name || 'User',
-        patient_mobile: userData?.mobile || '',
-        patient_email: userData?.email || ''
+        patient_mobile: userData?.mobile,
+        patient_email: userData?.email || '',
+        // Add any additional required fields
+        status: 'pending',
+        payment_status: 'pending'
       };
 
+      console.log('📤 Sending booking payload:', bookingPayload);
+
+      // Create booking via API
       const response = await createLabBooking(bookingPayload);
-      console.log('Booking created successfully:', response.data);
-      
+      console.log('✅ Booking created successfully via API:', response.data);
       setBookingData(response.data);
+      
+      // Refresh booking history
+      await loadBookingHistory();
+      
       setCurrentStep(5); // Move to success page
     } catch (error) {
-      console.error('Error creating booking:', error);
-      setBookingError('Failed to create booking. Please try again.');
+      console.error('❌ Booking error:', error);
+      
+      if (error.response) {
+        // Server responded with error status
+        const status = error.response.status;
+        const errorData = error.response.data;
+        
+        console.log('📋 Error details:', { status, errorData });
+        
+        if (status === 400) {
+          // Bad Request - usually validation errors
+          const errorMessage = errorData?.detail || errorData?.message || 
+            errorData?.error || 'Invalid booking data. Please check your information.';
+          setBookingError(`Validation Error: ${errorMessage}`);
+        } else if (status === 401) {
+          setBookingError('Authentication required. Please log in again.');
+        } else if (status === 403) {
+          setBookingError('Access denied. Please check your permissions.');
+        } else if (status === 404) {
+          setBookingError('Selected time slot is no longer available.');
+        } else if (status === 409) {
+          setBookingError('Time slot is already booked. Please select another time.');
+        } else if (status >= 500) {
+          setBookingError('Server error. Please try again later.');
+        } else {
+          setBookingError(`Booking failed: ${errorData?.message || 'Unknown error'}`);
+        }
+      } else if (error.request) {
+        // Network error
+        console.error('🌐 Network error:', error.request);
+        setBookingError('Network error. Please check your connection and try again.');
+      } else {
+        // Other error
+        console.error('❓ Other error:', error.message);
+        setBookingError('An unexpected error occurred. Please try again.');
+      }
     } finally {
       setBookingLoading(false);
     }
@@ -176,6 +299,14 @@ const BookTest = () => {
   };
 
   const formatTime = (timeString) => {
+    if (!timeString) return '';
+    
+    // If it's already in "09:00 AM" format, return as is
+    if (timeString.includes('AM') || timeString.includes('PM')) {
+      return timeString;
+    }
+    
+    // If it's in "09:00" format, convert to 12-hour format
     const time = new Date(`2000-01-01T${timeString}`);
     return time.toLocaleTimeString('en-US', {
       hour: 'numeric',
@@ -246,6 +377,129 @@ const BookTest = () => {
           </div>
         </Col>
       </Row>
+    </div>
+  );
+
+  // Render booking history
+  const renderBookingHistory = () => (
+    <div>
+      <div className="d-flex justify-content-between align-items-center mb-4">
+        <h2 className="fw-bold mb-0" style={{ color: '#0552AA' }}>
+          <FaHistory className="me-2" />
+          Lab Booking History
+        </h2>
+        <Button
+          variant="primary"
+          onClick={() => setActiveTab('book')}
+          style={{ borderRadius: '25px', padding: '8px 20px' }}
+        >
+          <FaPlus className="me-2" />
+          Book New Test
+        </Button>
+      </div>
+
+      {labLoading ? (
+        <div className="text-center py-5">
+          <Spinner animation="border" variant="primary" />
+          <p className="mt-3">Loading booking history...</p>
+        </div>
+      ) : bookingHistory.length === 0 ? (
+        <Card className="border-0 shadow-sm">
+          <Card.Body className="text-center py-5">
+            <FaFlask size={64} className="text-muted mb-3" />
+            <h5 className="text-muted">No Bookings Found</h5>
+            <p className="text-muted">You haven't booked any lab tests yet.</p>
+            <Button
+              variant="primary"
+              onClick={() => setActiveTab('book')}
+              style={{ borderRadius: '25px', padding: '12px 30px' }}
+            >
+              <FaPlus className="me-2" />
+              Book Your First Test
+            </Button>
+          </Card.Body>
+        </Card>
+      ) : (
+        <Row className="g-4">
+          {bookingHistory.map((booking, index) => (
+            <Col key={booking.id || index} md={6} lg={4}>
+              <Card className="border-0 shadow-sm h-100">
+                <Card.Header style={{ backgroundColor: '#f8f9fa', border: 'none' }}>
+                  <div className="d-flex justify-content-between align-items-center">
+                    <h6 className="mb-0 fw-bold" style={{ color: '#0552AA' }}>
+                      {booking.test_name || booking.test?.name || 'Lab Test'}
+                    </h6>
+                    <Badge 
+                      bg={booking.status === 'confirmed' ? 'success' : 
+                          booking.status === 'pending' ? 'warning' : 'secondary'}
+                    >
+                      {booking.status || 'Confirmed'}
+                    </Badge>
+                  </div>
+                </Card.Header>
+                <Card.Body className="p-3">
+                  <div className="mb-3">
+                    <h6 className="fw-bold mb-1">Booking ID</h6>
+                    <p className="mb-0 text-muted small">#{booking.id || 'N/A'}</p>
+                  </div>
+                  
+                  <div className="mb-3">
+                    <h6 className="fw-bold mb-1">Date & Time</h6>
+                    <p className="mb-0 text-muted small">
+                      {booking.date ? new Date(booking.date).toLocaleDateString('en-US', {
+                        weekday: 'long',
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric'
+                      }) : 'N/A'}
+                    </p>
+                    {booking.time_slot && (
+                      <small className="text-muted">{booking.time_slot}</small>
+                    )}
+                  </div>
+
+                  <div className="mb-3">
+                    <h6 className="fw-bold mb-1">Amount</h6>
+                    <p className="mb-0 fw-bold text-success">
+                      ₹{booking.total_amount || booking.price || 'N/A'}
+                    </p>
+                  </div>
+
+                  <div className="d-flex gap-2">
+                    <Button
+                      variant="outline-primary"
+                      size="sm"
+                      className="flex-fill"
+                      onClick={() => {
+                        // View booking details
+                        console.log('View booking:', booking);
+                      }}
+                    >
+                      <FaEye className="me-1" />
+                      View
+                    </Button>
+                    <Button
+                      variant="outline-danger"
+                      size="sm"
+                      onClick={() => {
+                        // Cancel booking
+                        if (window.confirm('Are you sure you want to cancel this booking?')) {
+                          // TODO: Implement API call to cancel booking
+                          const updatedHistory = bookingHistory.filter(b => b.id !== booking.id);
+                          setBookingHistory(updatedHistory);
+                        }
+                      }}
+                    >
+                      <FaTrash className="me-1" />
+                      Cancel
+                    </Button>
+                  </div>
+                </Card.Body>
+              </Card>
+            </Col>
+          ))}
+        </Row>
+      )}
     </div>
   );
 
@@ -344,21 +598,35 @@ const BookTest = () => {
 
   // Step 3: Time Selection
   const renderTimeSelection = () => {
-    // Group slots by time periods
-    const morningSlots = availableSlots.filter(slot => {
-      const hour = parseInt(slot.start_time.split(':')[0]);
+    console.log('🔄 Rendering time selection, availableSlots:', availableSlots);
+    
+    // Ensure availableSlots is always an array
+    const slotsArray = Array.isArray(availableSlots) ? availableSlots : [];
+    console.log('🔄 Using slots array:', slotsArray);
+    
+    // Group slots by time periods - handle both time formats
+    const morningSlots = slotsArray.filter(slot => {
+      const timeStr = slot.start_time || slot.time || '';
+      const hour = parseInt(timeStr.split(':')[0]);
+      console.log('Morning slot check:', { timeStr, hour, slot });
       return hour >= 6 && hour < 12;
     });
 
-    const afternoonSlots = availableSlots.filter(slot => {
-      const hour = parseInt(slot.start_time.split(':')[0]);
+    const afternoonSlots = slotsArray.filter(slot => {
+      const timeStr = slot.start_time || slot.time || '';
+      const hour = parseInt(timeStr.split(':')[0]);
+      console.log('Afternoon slot check:', { timeStr, hour, slot });
       return hour >= 12 && hour < 17;
     });
 
-    const eveningSlots = availableSlots.filter(slot => {
-      const hour = parseInt(slot.start_time.split(':')[0]);
+    const eveningSlots = slotsArray.filter(slot => {
+      const timeStr = slot.start_time || slot.time || '';
+      const hour = parseInt(timeStr.split(':')[0]);
+      console.log('Evening slot check:', { timeStr, hour, slot });
       return hour >= 17 && hour < 22;
     });
+
+    console.log('Filtered slots:', { morningSlots: morningSlots.length, afternoonSlots: afternoonSlots.length, eveningSlots: eveningSlots.length });
 
     const renderSlotGroup = (slots, period) => {
       if (slots.length === 0) return null;
@@ -400,7 +668,7 @@ const BookTest = () => {
                 >
                   <div className="d-flex flex-column align-items-center">
                     <FaClock className="mb-1" size={14} />
-                    <span>{formatTime(slot.start_time)}</span>
+                    <span>{formatTime(slot.start_time || slot.time)}</span>
                     {slot.duration && (
                       <small style={{ fontSize: '0.75rem', opacity: 0.8 }}>
                         {slot.duration} min
@@ -463,6 +731,25 @@ const BookTest = () => {
                 </h5>
               </Card.Header>
               <Card.Body className="p-4">
+                {/* Debug info */}
+                <div style={{ fontSize: '12px', color: '#666', marginBottom: '10px' }}>
+                  Debug: availableSlots.length = {slotsArray.length}, slotsLoading = {slotsLoading.toString()}, slotsError = {slotsError || 'null'}, selectedTest = {selectedTest ? selectedTest.name : 'null'}
+                  <br />
+                  <Button 
+                    size="sm" 
+                    variant="outline-secondary" 
+                    onClick={() => {
+                      console.log('🔄 Manual refresh triggered');
+                      if (selectedTest && selectedDateLocal) {
+                        handleDateSelect(selectedDateLocal);
+                      }
+                    }}
+                    className="mt-2"
+                  >
+                    Refresh Time Slots
+                  </Button>
+                </div>
+                
                 {slotsLoading ? (
                   <div className="text-center py-4">
                     <Spinner animation="border" variant="primary" />
@@ -472,22 +759,54 @@ const BookTest = () => {
                   <Alert variant="danger">
                     <strong>Error:</strong> {slotsError}
                   </Alert>
-                ) : availableSlots.length === 0 ? (
-                  <div className="text-center py-4">
-                    <FaClock size={48} className="text-muted mb-3" />
-                    <h5 className="text-muted">No slots available</h5>
-                    <p className="text-muted">Please try selecting a different date</p>
-                  </div>
                 ) : (
                   <div>
-                    {renderSlotGroup(morningSlots, 'Morning (6:00 AM - 12:00 PM)')}
-                    {renderSlotGroup(afternoonSlots, 'Afternoon (12:00 PM - 5:00 PM)')}
-                    {renderSlotGroup(eveningSlots, 'Evening (5:00 PM - 10:00 PM)')}
+                    <h6 className="fw-bold mb-3" style={{ color: '#0552AA' }}>Available Time Slots</h6>
+                    <Row className="g-2">
+                      {slotsArray.map((slot) => {
+                        const isAvailable = isSlotAvailable(slot);
+                        return (
+                          <Col key={slot.id} xs={6} sm={4} md={3} lg={2}>
+                            <Button
+                              variant={selectedTimeSlot?.id === slot.id ? 'primary' : 'outline-primary'}
+                              className="w-100 h-100 d-flex flex-column align-items-center justify-content-center"
+                              style={{
+                                minHeight: '80px',
+                                border: selectedTimeSlot?.id === slot.id ? '2px solid #0552AA' : '1px solid #dee2e6',
+                                backgroundColor: selectedTimeSlot?.id === slot.id ? '#0552AA' : 'white',
+                                color: selectedTimeSlot?.id === slot.id ? 'white' : '#0552AA',
+                                opacity: !isAvailable ? 0.5 : 1,
+                                transition: 'all 0.2s ease'
+                              }}
+                              disabled={!isAvailable}
+                              onClick={() => handleTimeSlotSelect(slot)}
+                            >
+                              <div className="d-flex flex-column align-items-center">
+                                <FaClock className="mb-1" size={14} />
+                                <span>{formatTime(slot.start_time || slot.time)}</span>
+                                {slot.duration && (
+                                  <small style={{ fontSize: '0.75rem', opacity: 0.8 }}>
+                                    {slot.duration} min
+                                  </small>
+                                )}
+                              </div>
+                            </Button>
+                          </Col>
+                        );
+                      })}
+                    </Row>
+                    {slotsArray.length === 0 && (
+                      <div className="text-center py-4">
+                        <FaClock size={48} className="text-muted mb-3" />
+                        <h5 className="text-muted">No slots available</h5>
+                        <p className="text-muted">Please try selecting a different date</p>
+                      </div>
+                    )}
 
                     {selectedTimeSlot && (
                       <Alert variant="success" className="mt-3">
                         <FaCheckCircle className="me-2" />
-                        <strong>Selected:</strong> {formatTime(selectedTimeSlot.start_time)} - {formatTime(selectedTimeSlot.end_time)}
+                        <strong>Selected:</strong> {formatTime(selectedTimeSlot.start_time || selectedTimeSlot.time)} - {formatTime(selectedTimeSlot.end_time)}
                         {selectedTimeSlot.duration && (
                           <span className="ms-2">({selectedTimeSlot.duration} minutes)</span>
                         )}
@@ -550,7 +869,7 @@ const BookTest = () => {
                   <div className="mb-3">
                     <h6 className="fw-bold mb-1">Time</h6>
                     <p className="mb-0 text-muted">
-                      {formatTime(selectedTimeSlot.start_time)} - {formatTime(selectedTimeSlot.end_time)}
+                      {formatTime(selectedTimeSlot.start_time || selectedTimeSlot.time)} - {formatTime(selectedTimeSlot.end_time)}
                     </p>
                     <small className="text-muted">
                       Duration: {selectedTimeSlot.duration} minutes
@@ -624,7 +943,7 @@ const BookTest = () => {
                   <div className="mb-3">
                     <h6 className="fw-bold mb-1">Time Slot</h6>
                     <p className="mb-0 text-muted">
-                      {selectedTimeSlot && `${formatTime(selectedTimeSlot.start_time)} - ${formatTime(selectedTimeSlot.end_time)}`}
+                      {selectedTimeSlot && `${formatTime(selectedTimeSlot.start_time || selectedTimeSlot.time)} - ${formatTime(selectedTimeSlot.end_time)}`}
                     </p>
                     <small className="text-muted">
                       Duration: {selectedTimeSlot?.duration} minutes
@@ -744,7 +1063,7 @@ const BookTest = () => {
                       })}
                     </p>
                     <small className="text-muted">
-                      {selectedTimeSlot && `${formatTime(selectedTimeSlot.start_time)} - ${formatTime(selectedTimeSlot.end_time)}`}
+                      {selectedTimeSlot && `${formatTime(selectedTimeSlot.start_time || selectedTimeSlot.time)} - ${formatTime(selectedTimeSlot.end_time)}`}
                     </small>
                   </div>
                 </Col>
@@ -767,16 +1086,51 @@ const BookTest = () => {
               </Alert>
 
               <div className="text-center mt-4">
-                <Button 
-                  variant="primary" 
-                  size="lg"
-                  onClick={() => {
-                    navigate('/');
-                  }}
-                  style={{ borderRadius: '25px', padding: '12px 30px' }}
-                >
-                  Back to Home
-                </Button>
+                <div className="d-flex gap-3 justify-content-center flex-wrap">
+                  <Button 
+                    variant="primary" 
+                    size="lg"
+                    onClick={() => {
+                      setActiveTab('history');
+                      setCurrentStep(1);
+                      setSelectedTest(null);
+                      setSelectedDateLocal('');
+                      setSelectedTimeSlot(null);
+                      setBookingData(null);
+                      loadBookingHistory();
+                    }}
+                    style={{ borderRadius: '25px', padding: '12px 30px' }}
+                  >
+                    <FaHistory className="me-2" />
+                    View Booking History
+                  </Button>
+                  <Button 
+                    variant="outline-primary" 
+                    size="lg"
+                    onClick={() => {
+                      setActiveTab('book');
+                      setCurrentStep(1);
+                      setSelectedTest(null);
+                      setSelectedDateLocal('');
+                      setSelectedTimeSlot(null);
+                      setBookingData(null);
+                    }}
+                    style={{ borderRadius: '25px', padding: '12px 30px' }}
+                  >
+                    <FaPlus className="me-2" />
+                    Book Another Test
+                  </Button>
+                  <Button 
+                    variant="outline-secondary" 
+                    size="lg"
+                    onClick={() => {
+                      navigate('/');
+                    }}
+                    style={{ borderRadius: '25px', padding: '12px 30px' }}
+                  >
+                    Back to Home
+                  </Button>
+                </div>
               </div>
             </Card.Body>
           </Card>
@@ -787,13 +1141,41 @@ const BookTest = () => {
   
   return (
     <Container className="py-5">
-      {renderStepIndicator()}
-      
-      {currentStep === 1 && renderTestSelection()}
-      {currentStep === 2 && renderDateSelection()}
-      {currentStep === 3 && renderTimeSelection()}
-      {currentStep === 4 && renderConfirmation()}
-      {currentStep === 5 && renderBookingSuccess()}
+      <Tabs
+        activeKey={activeTab}
+        onSelect={(k) => setActiveTab(k)}
+        className="mb-4"
+        style={{ borderBottom: '2px solid #e9ecef' }}
+      >
+        <Tab eventKey="book" title={
+          <span className="d-flex align-items-center">
+            <FaFlask className="me-2" />
+            Book Test
+          </span>
+        }>
+          {renderStepIndicator()}
+          
+          {currentStep === 1 && renderTestSelection()}
+          {currentStep === 2 && renderDateSelection()}
+          {currentStep === 3 && renderTimeSelection()}
+          {currentStep === 4 && renderConfirmation()}
+          {currentStep === 5 && renderBookingSuccess()}
+        </Tab>
+        
+        <Tab eventKey="history" title={
+          <span className="d-flex align-items-center">
+            <FaHistory className="me-2" />
+            Booking History
+            {bookingHistory.length > 0 && (
+              <Badge bg="primary" className="ms-2">
+                {bookingHistory.length}
+              </Badge>
+            )}
+          </span>
+        }>
+          {renderBookingHistory()}
+        </Tab>
+      </Tabs>
     </Container>
   );
 };

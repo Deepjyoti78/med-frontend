@@ -7,10 +7,10 @@ const Footer = () => {
   return (
     <footer className="modern-footer">
       <Container>
-        <Row className="mb-5">
-          <Col md={3} sm={6} xs={12} className="mb-4">
+        <Row className="footer-content">
+          <Col md={3} sm={6} xs={12} className="footer-column">
             <h6 className="footer-heading">About Pubali Healthcare</h6>
-            <ul className="footer-links mt-3">
+            <ul className="footer-links">
               <li><a href="#">About us</a></li>
               <li><a href="#">FAQs</a></li>
               <li><a href="#">Contact us</a></li>
@@ -18,9 +18,9 @@ const Footer = () => {
             </ul>
           </Col>
 
-          <Col md={3} sm={6} xs={12} className="mb-4">
+          <Col md={3} sm={6} xs={12} className="footer-column">
             <h6 className="footer-heading">Lab Tests at Home</h6>
-            <ul className="footer-links mt-3">
+            <ul className="footer-links">
               <li><a href="#">Urine Culture Test</a></li>
               <li><a href="#">D Dimer Test</a></li>
               <li><a href="#">Hemogram Test</a></li>
@@ -29,9 +29,9 @@ const Footer = () => {
             </ul>
           </Col>
 
-          <Col md={3} sm={6} xs={12} className="mb-4">
+          <Col md={3} sm={6} xs={12} className="footer-column">
             <h6 className="footer-heading">Popular Products</h6>
-            <ul className="footer-links mt-3">
+            <ul className="footer-links">
               <li><a href="#">Fertility</a></li>
               <li><a href="#">Ovulation</a></li>
               <li><a href="#">First Trimester</a></li>
@@ -41,9 +41,9 @@ const Footer = () => {
             </ul>
           </Col>
 
-          <Col md={3} sm={6} xs={12} className="mb-4">
+          <Col md={3} sm={6} xs={12} className="footer-column">
             <h6 className="footer-heading">Product Categories</h6>
-            <ul className="footer-links mt-3">
+            <ul className="footer-links">
               <li><a href="#">View All Categories</a></li>
               <li><a href="#">Health Devices</a></li>
               <li><a href="#">Personal Care</a></li>
@@ -56,17 +56,17 @@ const Footer = () => {
 
         <hr className="footer-divider" />
 
-        <Row className="align-items-center footer-bottom">
-          <Col md={6} sm={12} className="d-flex align-items-center mb-3 mb-md-0">
-            <img src={logo} alt="Pubali Healthcare" width="100" className="me-3 footer-logo" />
+        <Row className="footer-bottom">
+          <Col md={6} sm={12} className="footer-bottom-left">
+            <img src={logo} alt="Pubali Healthcare" width="80" className="footer-logo" />
             <small className="footer-copyright">© 2024 Pubali Healthcare. All rights reserved.</small>
           </Col>
-          <Col md={6} sm={12} className="text-md-end text-center">
-            <span className="footer-social-label me-3">Find us on</span>
+          <Col md={6} sm={12} className="footer-bottom-right">
+            <span className="footer-social-label">Find us on</span>
             <div className="footer-social-links">
-              <a href="#" className="social-link me-3"><FaFacebookF /></a>
-              <a href="#" className="social-link me-3"><FaXTwitter /></a>
-              <a href="#" className="social-link me-3"><FaYoutube /></a>
+              <a href="#" className="social-link"><FaFacebookF /></a>
+              <a href="#" className="social-link"><FaXTwitter /></a>
+              <a href="#" className="social-link"><FaYoutube /></a>
               <a href="#" className="social-link"><FaLinkedinIn /></a>
             </div>
           </Col>

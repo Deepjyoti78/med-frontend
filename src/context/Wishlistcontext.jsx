@@ -1,83 +1,117 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { getWishlist, addToWishlist, deleteWishlistProduct } from "./ApiService";
+import { useUser } from "./UserContext";
 
 export const Wishlistcontext = createContext(null);
 
 export const WishlistProvider = ({ children }) => {
     const [wishListItem, setWishlist] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
+    // Removed handleInvalidToken to prevent aggressive logouts
 
-    // Load initial wishlist data
     const fetchWishlist = useCallback(async () => {
-        const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
-        console.log('WishlistContext: fetchWishlist called, isLoggedIn:', isLoggedIn);
+        const token = localStorage.getItem('Access') || localStorage.getItem('accessToken');
+        const isLoggedIn = !!token;
         
         if (!isLoggedIn) {
-            console.log('WishlistContext: User not logged in, setting empty wishlist');
-            setWishlist([]);
-            setLoading(false);
-            return;
-        }
-
-        // Don't override local state if we already have items
-        const currentWishlist = wishListItem || [];
-        if (currentWishlist.length > 0) {
-            console.log('WishlistContext: Already have local wishlist items, skipping API fetch');
+            console.log('⚠️ User not logged in, checking localStorage for wishlist...');
+            // Try to load from localStorage even if not logged in
+            try {
+                const localWishlist = localStorage.getItem('localWishlist');
+                if (localWishlist) {
+                    const parsed = JSON.parse(localWishlist);
+                    setWishlist(parsed);
+                    console.log('✅ Wishlist loaded from localStorage:', parsed.length, 'items');
+                } else {
+                    setWishlist([]);
+                }
+            } catch (error) {
+                console.error('❌ Error loading wishlist from localStorage:', error);
+                setWishlist([]);
+            }
             setLoading(false);
             return;
         }
 
         try {
-            console.log('WishlistContext: Fetching wishlist from API');
+            console.log('🔄 Fetching wishlist from backend...');
             const res = await getWishlist();
-            console.log('WishlistContext: API response:', res.data);
             
             const items = Array.isArray(res.data) ? res.data : res.data.results || [];
             const formatted = items
                 .filter(item => item && (item.id || item.product_id))
                 .map(item => ({
                     id: item.id || item.product_id,
-                    product: item.product || item
+                    product: item.product || item,
+                    created_at: item.created_at || new Date().toISOString()
                 }));
-            
-            console.log('WishlistContext: Formatted items from API:', formatted);
-            
-            // Only set wishlist if we got items from API, otherwise keep local state
-            if (formatted.length > 0) {
-                setWishlist(formatted);
-            }
+
+            console.log('✅ Wishlist loaded from backend:', formatted.length, 'items');
+            setWishlist(formatted);
+            setError(null);
         } catch (err) {
-            console.error("Failed to fetch wishlist from API:", err);
-            // Don't clear local state if API fails
-            console.log('WishlistContext: API failed, keeping local state');
+            console.log('⚠️ Backend wishlist fetch failed, checking localStorage...');
+            
+            // Handle 401 errors gracefully
+            if (err.response?.status === 401) {
+                console.log('🔒 Authentication error in wishlist, checking localStorage...');
+            }
+            
+            // Fallback to localStorage
+            try {
+                const localWishlist = localStorage.getItem('localWishlist');
+                if (localWishlist) {
+                    const parsed = JSON.parse(localWishlist);
+                    setWishlist(parsed);
+                    console.log('✅ Wishlist loaded from localStorage fallback:', parsed.length, 'items');
+                    setError(null);
+                } else {
+                    setWishlist([]);
+                    console.log('📝 No local wishlist found');
+                    setError('Backend unavailable, no local data');
+                }
+            } catch (localError) {
+                console.error('❌ Error loading wishlist from localStorage:', localError);
+                setWishlist([]);
+                setError('Failed to load wishlist data');
+            }
         } finally {
             setLoading(false);
         }
-    }, [wishListItem]);
+    }, []);
 
     useEffect(() => {
-        fetchWishlist();
-    }, [fetchWishlist]);
+        const loadWishlistWithTimeout = async () => {
+            try {
+                console.log('🔄 WishlistContext: Loading wishlist...');
+                await fetchWishlist();
+                console.log('✅ WishlistContext: Wishlist loaded successfully');
+            } catch (error) {
+                console.error('❌ WishlistContext: Error loading wishlist:', error);
+                // Don't leave in loading state if backend fails
+                setLoading(false);
+            }
+        };
+        
+        loadWishlistWithTimeout();
+    }, []); // Remove dependency to prevent infinite re-renders
 
     const toggleWishlist = useCallback(async (product) => {
-        console.log('WishlistContext: toggleWishlist called with:', product);
-        
         if (!product?.id) {
             console.error('Invalid product:', product);
             return false;
         }
 
         const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
-        console.log('WishlistContext: User logged in:', isLoggedIn);
         
         if (!isLoggedIn) {
-            console.log('WishlistContext: User not logged in, storing pending wishlist item');
-            localStorage.setItem('pendingWishlistAdd', JSON.stringify(product));
+            console.log('WishlistContext: User not logged in, cannot modify wishlist');
             return false;
         }
 
         try {
+            console.log('🔄 Performing wishlist operation via backend API...');
             const existingItem = wishListItem.find(item => 
                 (item.product?.id === product.id) || (item.id === product.id)
             );
@@ -85,70 +119,99 @@ export const WishlistProvider = ({ children }) => {
             if (existingItem) {
                 // Remove from wishlist
                 console.log('WishlistContext: Removing item from wishlist:', existingItem);
-                setWishlist(prev => prev.filter(item => 
-                    item.id !== existingItem.id
-                ));
                 
-                // Try to call API, but don't fail if it doesn't work
+                // Update local state immediately for better UX
+                const updatedWishlist = wishListItem.filter(item => item.id !== existingItem.id);
+                setWishlist(updatedWishlist);
+                
+                // Save to localStorage immediately
+                try {
+                    localStorage.setItem('localWishlist', JSON.stringify(updatedWishlist));
+                    console.log('💾 Wishlist saved to localStorage');
+                } catch (storageError) {
+                    console.error('❌ Error saving wishlist to localStorage:', storageError);
+                }
+                
+                // Try to call API to remove from backend (non-blocking)
                 try {
                     await deleteWishlistProduct(existingItem.id);
-                    console.log('WishlistContext: Successfully removed from API');
+                    console.log('✅ Successfully removed from backend wishlist');
                 } catch (apiError) {
-                    console.log('WishlistContext: API removal failed, but local state updated:', apiError);
+                    console.log('📡 Backend removal failed, but item removed from local wishlist');
+                    // Don't revert - keep the local change since backend is unavailable
+                    // The item is already removed from localStorage, so it's persistent
                 }
             } else {
                 // Add to wishlist
                 console.log('WishlistContext: Adding item to wishlist:', product);
-                const tempId = Date.now();
-                setWishlist(prev => [...prev, { id: tempId, product }]);
                 
-                // Try to call API, but don't fail if it doesn't work
+                // Create item for local state
+                const newItem = {
+                    id: `local_${Date.now()}`,
+                    product: product,
+                    created_at: new Date().toISOString()
+                };
+                
+                // Update local state immediately for better UX
+                const updatedWishlist = [...wishListItem, newItem];
+                setWishlist(updatedWishlist);
+                
+                // Save to localStorage immediately
+                try {
+                    localStorage.setItem('localWishlist', JSON.stringify(updatedWishlist));
+                    console.log('💾 Wishlist saved to localStorage');
+                } catch (storageError) {
+                    console.error('❌ Error saving wishlist to localStorage:', storageError);
+                }
+                
+                // Try to call API to add to backend (non-blocking)
                 try {
                     const res = await addToWishlist({ product_id: product.id });
-                    const newId = res.data?.id || res.data?.wishlist_id || tempId;
+                    console.log('✅ Successfully added to backend wishlist:', res);
                     
-                    setWishlist(prev => prev.map(item => 
-                        item.id === tempId ? { ...item, id: newId } : item
-                    ));
-                    console.log('WishlistContext: Successfully added to API with ID:', newId);
+                    // Update local state with real ID from backend if available
+                    if (res && res.data && (res.data.id || res.data.product_id)) {
+                        setWishlist(prev => prev.map(item => 
+                            item.id === newItem.id 
+                                ? { ...item, id: res.data.id || res.data.product_id }
+                                : item
+                        ));
+                    }
                 } catch (apiError) {
-                    console.log('WishlistContext: API add failed, but local state updated:', apiError);
+                    console.log('📡 Backend addition failed, but item added to local wishlist');
+                    // Don't revert - keep the local change since backend is unavailable
+                    // The item is already saved to localStorage, so it's persistent
                 }
             }
             return true;
         } catch (err) {
-            console.error("Wishlist operation failed:", err);
+            console.error("❌ Wishlist operation failed:", err);
             return false;
         }
-    }, [wishListItem, fetchWishlist]);
+    }, [wishListItem]);
 
-    // Check for pending wishlist additions after login
-    useEffect(() => {
-        const token = localStorage.getItem("Access");
-        const pendingAdd = localStorage.getItem('pendingWishlistAdd');
-        
-        if (token && pendingAdd) {
-            try {
-                const product = JSON.parse(pendingAdd);
-                toggleWishlist(product);
-            } catch (err) {
-                console.error("Failed to process pending wishlist item:", err);
-            } finally {
-                localStorage.removeItem('pendingWishlistAdd');
-            }
-        }
-    }, [toggleWishlist]);
+    const isInWishlist = useCallback((productId) => {
+        return wishListItem.some(item => 
+            (item.product?.id === productId) || (item.id === productId)
+        );
+    }, [wishListItem]);
 
-    const value = {
+    const clearError = useCallback(() => {
+        setError(null);
+    }, []);
+
+    const contextValue = {
         wishListItem,
-        toggleWishlist,
         loading,
         error,
-        fetchWishlist
+        toggleWishlist,
+        isInWishlist,
+        fetchWishlist,
+        clearError
     };
 
     return (
-        <Wishlistcontext.Provider value={value}>
+        <Wishlistcontext.Provider value={contextValue}>
             {children}
         </Wishlistcontext.Provider>
     );
@@ -157,7 +220,7 @@ export const WishlistProvider = ({ children }) => {
 export const useWishlist = () => {
     const context = useContext(Wishlistcontext);
     if (!context) {
-        throw new Error("useWishlist must be used within a WishlistProvider");
+        throw new Error('useWishlist must be used within a WishlistProvider');
     }
     return context;
 };

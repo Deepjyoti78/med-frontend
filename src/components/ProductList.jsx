@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Nav, Tab, Row, Col, Card } from "react-bootstrap";
+import { Nav, Tab, Row, Col, Card, Spinner } from "react-bootstrap";
 import { FaArrowRight } from "react-icons/fa6";
 import WishlistButton from './common/WishlistButton';
 import { IoMdStar } from "react-icons/io";
@@ -24,41 +24,29 @@ const categories = [
 export default function TrendingProducts() {
     // All hooks must be at the top level
     const navigate = useNavigate();
-    const { maniCategory, fetchMainCategory, setSelectedSubCategoryId } = useApiData();
+    const { 
+        featuredProducts, 
+        fetchFeaturedProducts, 
+        productCategories,
+        loading,
+        error 
+    } = useApiData();
     const { toggleWishlist, wishListItem } = useWishlist();
     
     // Local state
-    const [products, setProducts] = useState([]);
-    const [activeTab, setActiveTab] = useState(maniCategory?.[0]?.name || "Vitamins & Nutrition");
+    const [activeTab, setActiveTab] = useState(productCategories?.[0]?.name || "Vitamins & Nutrition");
 
-    // Effect to load products
+    // Effect to fetch featured products
     useEffect(() => {
-        const loadProducts = async () => {
-            try {
-                const res = await fetch('/jsonData/Product.json');
-                if (!res.ok) throw new Error('Failed to fetch products');
-                const data = await res.json();
-                setProducts(data || []);
-            } catch (err) {
-                console.error('Failed to load products:', err);
-                setProducts([]);
-            }
-        };
-        
-        loadProducts();
-    }, []);
+        fetchFeaturedProducts(8);
+    }, [fetchFeaturedProducts]);
 
-    // Effect to fetch main categories
+    // Effect to set active tab when categories are loaded
     useEffect(() => {
-        fetchMainCategory();
-    }, [fetchMainCategory]);
-
-
-    useEffect(() => {
-        if (maniCategory && maniCategory.length > 0) {
-            setActiveTab(maniCategory[0].name);
+        if (productCategories && productCategories.length > 0) {
+            setActiveTab(productCategories[0].name);
         }
-    }, [maniCategory]);
+    }, [productCategories]);
 
 
     // Removed duplicate hooks - they're already declared at the top level
@@ -100,6 +88,45 @@ export default function TrendingProducts() {
         ],
     };
 
+    // Show loading state
+    if (loading && featuredProducts.length === 0) {
+        return (
+            <div className="container TrendingProducts">
+                <div className="text-center py-5">
+                    <Spinner animation="border" variant="primary" />
+                    <p className="mt-3">Loading trending products...</p>
+                </div>
+            </div>
+        );
+    }
+
+    // Show error state
+    if (error && featuredProducts.length === 0) {
+        return (
+            <div className="container TrendingProducts">
+                <div className="text-center py-5">
+                    <p className="text-muted">Unable to load trending products. Please try again later.</p>
+                </div>
+            </div>
+        );
+    }
+
+    // Use productCategories instead of hardcoded categories
+    const displayCategories = productCategories.length > 0 ? productCategories : categories;
+
+    // Fallback UI when no featured products are available
+    if (!loading && (!featuredProducts || featuredProducts.length === 0)) {
+        return (
+            <div className="container TrendingProducts">
+                <div className="text-center py-5">
+                    <h4>No featured products right now</h4>
+                    <p className="text-muted">We're having trouble loading featured items. You can browse all products instead.</p>
+                    <Link to="/product" className="btn btn-primary mt-3">Browse products</Link>
+                </div>
+            </div>
+        );
+    }
+
     return (
         <div className="container TrendingProducts">
             {/* Header */}
@@ -116,17 +143,21 @@ export default function TrendingProducts() {
                     {/* Tab Nav */}
                     <div className="d-none d-md-block">
                         <Nav variant="pills" className="mb-5 TrendingProductsTab flex-wrap">
-                            {categories.map((cat) => (
-                                <Nav.Item key={cat}>
-                                    <Nav.Link
-                                        className={`TrendingProductsCategory ${activeTab === cat ? "active" : ""}`}
-                                        onClick={() => setActiveTab(cat)}
-                                        eventKey={cat}
-                                    >
-                                        {cat}
-                                    </Nav.Link>
-                                </Nav.Item>
-                            ))}
+                            {displayCategories.map((cat) => {
+                                const categoryName = typeof cat === 'string' ? cat : cat.name;
+                                const categoryId = typeof cat === 'object' ? cat.id : null;
+                                return (
+                                    <Nav.Item key={categoryId || categoryName}>
+                                        <Nav.Link
+                                            className={`TrendingProductsCategory ${activeTab === categoryName ? "active" : ""}`}
+                                            onClick={() => setActiveTab(categoryName)}
+                                            eventKey={categoryName}
+                                        >
+                                            {categoryName}
+                                        </Nav.Link>
+                                    </Nav.Item>
+                                );
+                            })}
                         </Nav>
                     </div>
 
@@ -134,29 +165,40 @@ export default function TrendingProducts() {
                     {/* Mobile Tabs Slider */}
                     <div className="MobileViewTab d-md-none mb-5">
                         <Slider {...mobileTabSettings}>
-                            {categories.map((cat) => (
-                                <div key={cat} className={`px-1 MobileViewTabSelect ${activeTab === cat ? "active" : ""}`} >
-                                    <Nav.Link
-                                        eventKey={cat}
-                                        onClick={() => setActiveTab(cat)}
-                                    >
-                                        {cat}
-                                    </Nav.Link>
-                                </div>
-                            ))}
+                            {displayCategories.map((cat) => {
+                                const categoryName = typeof cat === 'string' ? cat : cat.name;
+                                const categoryId = typeof cat === 'object' ? cat.id : null;
+                                return (
+                                    <div key={categoryId || categoryName} className={`px-1 MobileViewTabSelect ${activeTab === categoryName ? "active" : ""}`} >
+                                        <Nav.Link
+                                            eventKey={categoryName}
+                                            onClick={() => setActiveTab(categoryName)}
+                                        >
+                                            {categoryName}
+                                        </Nav.Link>
+                                    </div>
+                                );
+                            })}
                         </Slider>
                     </div>
 
                     {/* Tab Content */}
                     <Tab.Content className="TrendingProductsList">
                         {/* Desktop Grid */}
-                        {categories.map((cat) => (
-                            <Tab.Pane key={cat} eventKey={cat}>
-                                <Row className="d-none d-md-flex">
-                                    {products
-                                        .filter((item) => item.category === cat)
-                                        .slice(0, 8)
-                                        .map((item) => (
+                        {displayCategories.map((cat) => {
+                            const categoryName = typeof cat === 'string' ? cat : cat.name;
+                            const categoryProducts = featuredProducts.filter((item) => {
+                                if (typeof cat === 'string') {
+                                    return item.category === categoryName;
+                                } else {
+                                    return item.category?.name === categoryName || item.category === cat.id;
+                                }
+                            }).slice(0, 8);
+                            
+                            return (
+                                <Tab.Pane key={typeof cat === 'string' ? cat : cat.id} eventKey={categoryName}>
+                                    <Row className="d-none d-md-flex">
+                                        {categoryProducts.map((item) => (
                                             <Col
                                                 key={item.id}
                                                 xs={12}
@@ -168,7 +210,7 @@ export default function TrendingProducts() {
                                             >
                                                 <Card className="TrendingProductsCard" onClick={() => navigate(`/product/${item.id}`)} style={{ cursor: "pointer" }}>
                                                     <div className="TrendingProductsCardImg">
-                                                        <Card.Img variant="top" src={item.image || "/Img/productitem.png"} />
+                                                        <Card.Img variant="top" src={item.image_url || item.image || "/Img/productitem.png"} />
                                                     </div>
                                                     <Card.Body className="TrendingProductsCardContent">
                                                         <div className="CardContentHeading d-flex justify-content-between">
@@ -178,7 +220,7 @@ export default function TrendingProducts() {
                                                             </div>
                                                         </div>
                                                         <Card.Title className="CardContentTitle mb-0">
-                                                            {item.name || item.title}
+                                                            {item.name}
                                                         </Card.Title>
                                                     </Card.Body>
                                                 </Card>
@@ -189,33 +231,31 @@ export default function TrendingProducts() {
                                 
                                 <div className="d-md-none">
                                     <Slider {...sliderSettings}>
-                                        {products
-                                            .filter((item) => item.category === cat)
-                                            .slice(0, 8)
-                                            .map((item) => (
-                                                <div key={item.id} className="px-2 pt-4" style={{ width: "300px" }}>
-                                                    <Card className="TrendingProductsCard" onClick={() => navigate(`/product/${item.id}`)} >
-                                                        <div className="TrendingProductsCardImg">
-                                                            <Card.Img variant="top" src={item.image || "/Img/productitem.png"} />
-                                                        </div>
-                                                        <Card.Body className="TrendingProductsCardContent">
-                                                            <div className="CardContentHeading d-flex justify-content-between">
-                                                                <div />
-                                                                <div className="WishlistTag" onClick={(e) => { e.stopPropagation(); toggleWishlist(item); }}>
-                                                                    <WishlistButton item={item} />
-                                                                </div>
+                                        {categoryProducts.map((item) => (
+                                            <div key={item.id} className="px-2 pt-4" style={{ width: "300px" }}>
+                                                <Card className="TrendingProductsCard" onClick={() => navigate(`/product/${item.id}`)} >
+                                                    <div className="TrendingProductsCardImg">
+                                                        <Card.Img variant="top" src={item.image_url || item.image || "/Img/productitem.png"} />
+                                                    </div>
+                                                    <Card.Body className="TrendingProductsCardContent">
+                                                        <div className="CardContentHeading d-flex justify-content-between">
+                                                            <div />
+                                                            <div className="WishlistTag" onClick={(e) => { e.stopPropagation(); toggleWishlist(item); }}>
+                                                                <WishlistButton item={item} />
                                                             </div>
-                                                            <Card.Title className="CardContentTitle mb-0">
-                                                                {item.name || item.title}
-                                                            </Card.Title>
-                                                        </Card.Body>
-                                                    </Card>
-                                                </div>
-                                            ))}
+                                                        </div>
+                                                        <Card.Title className="CardContentTitle mb-0">
+                                                            {item.name}
+                                                        </Card.Title>
+                                                    </Card.Body>
+                                                </Card>
+                                            </div>
+                                        ))}
                                     </Slider>
                                 </div>
                             </Tab.Pane>
-                        ))}
+                            );
+                        })}
                     </Tab.Content>
 
                 </Tab.Container>

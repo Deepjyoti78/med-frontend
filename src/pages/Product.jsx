@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { Container, Row, Col, Card, Form, Pagination } from "react-bootstrap";
-import { FaArrowRight, FaFilter, FaSortAmountDown, FaTh, FaList } from "react-icons/fa";
+import { Container, Row, Col, Card, Form, Pagination, Alert, Spinner } from "react-bootstrap";
+import { FaArrowRight, FaFilter, FaSortAmountDown, FaTh, FaList, FaSearch, FaShoppingCart, FaCheck } from "react-icons/fa";
 import { IoIosArrowUp, IoIosArrowDown } from "react-icons/io";
 import WishlistButton from '../components/common/WishlistButton';
 import { useNavigate } from "react-router-dom";
@@ -8,59 +8,70 @@ import { useCart } from '../context/Cartcontext';
 import { Link } from "react-router-dom";
 import { useWishlist } from '../context/Wishlistcontext';
 import { useApiData } from '../context/Datacontext.jsx';
+import { useDebounce } from '../hooks/useDebounce';
 
-const Product = () => {
-  const { fetchMainCategoryById, ProductJsonData, fetchAllProductData, setSelectedProductId, loading } = useApiData();
-  const { addToCart } = useCart();
-  const { toggleWishlist, wishListItem } = useWishlist();
-  const [isDataLoaded, setIsDataLoaded] = useState(false);
-
-  useEffect(() => {
-    const loadData = async () => {
-      try {
-        // Add a timeout to prevent infinite loading
-        const timeoutPromise = new Promise((_, reject) => 
-          setTimeout(() => reject(new Error('Loading timeout')), 10000)
-        );
-        
-        await Promise.race([
-          Promise.all([
-            fetchMainCategoryById(),
-            fetchAllProductData()
-          ]),
-          timeoutPromise
-        ]);
-        setIsDataLoaded(true);
-      } catch (error) {
-        console.error('Error loading product data:', error);
-        setIsDataLoaded(true); // Still set to true to show the page even if data loading fails
-      }
-    };
-    
-    loadData();
-  }, []); // Only run once on mount
-
-  // Show loading state while data is being fetched (with timeout fallback)
-  if (loading && !isDataLoaded) {
-    return (
-      <Container className="py-5">
-        <div className="text-center">
-          <div className="spinner-border text-primary" role="status">
-            <span className="visually-hidden">Loading...</span>
-          </div>
-          <p className="mt-3">Loading products...</p>
-        </div>
-      </Container>
-    );
+// Simple Error Boundary Component
+class ProductErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, error: null };
   }
 
+  static getDerivedStateFromError(error) {
+    return { hasError: true, error };
+  }
+
+  componentDidCatch(error, errorInfo) {
+    console.error('Product Error Boundary caught an error:', error, errorInfo);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <Container className="py-5">
+          <div className="text-center">
+            <h3 className="mb-3">Something went wrong</h3>
+            <p className="text-muted mb-4">We're having trouble loading the products. Please try refreshing the page.</p>
+            <button 
+              className="btn btn-primary"
+              onClick={() => window.location.reload()}
+            >
+              Refresh Page
+            </button>
+          </div>
+        </Container>
+      );
+    }
+
+    return this.props.children;
+  }
+}
+
+const Product = () => {
+  // ALL HOOKS MUST BE CALLED FIRST, BEFORE ANY CONDITIONAL RETURNS
+  const { 
+    products, 
+    pagination, 
+    productCategories, 
+    productBrands, 
+    fetchProducts, 
+    setSelectedProductId, 
+    loading, 
+    error 
+  } = useApiData();
+    const { addToCart, addedToCart, isProductInCart } = useCart();
+  const { toggleWishlist, wishListItem } = useWishlist();
+  
   // navigation to single product
   const navigate = useNavigate();
+
+  // Search state
+  const [searchTerm, setSearchTerm] = useState("");
+  const debouncedSearchTerm = useDebounce(searchTerm, 500);
 
   // Filters state
   const [isFilterOpen, setIsFilterOpen] = useState(window.innerWidth >= 768);
   const [openFilter, setOpenFilter] = useState("category");
-
   const [categoryFilter, setCategoryFilter] = useState([]);
   const [brandFilter, setBrandFilter] = useState([]);
   const [priceFilter, setPriceFilter] = useState([50, 7000]);
@@ -69,49 +80,229 @@ const Product = () => {
   const [sortOption, setSortOption] = useState("");
   const [viewMode, setViewMode] = useState("grid"); // grid or list view
 
-  // Extract unique categories from API data
-  const categories = useMemo(() => {
-    if (!ProductJsonData) return [];
-    const unique = [...new Set(ProductJsonData.map((item) => item.category).filter(Boolean))];
-    return unique;
-  }, [ProductJsonData]);
-
-  // Extract unique brands from API data
-  const brands = useMemo(() => {
-    if (!ProductJsonData) return [];
-    const unique = [...new Set(ProductJsonData.map((item) => item.brand).filter(Boolean))];
-    return unique;
-  }, [ProductJsonData]);
-
-  // Apply filters
-  const filteredProducts = (ProductJsonData || []).filter((item) => {
-    if (!item) return false;
-    const categoryMatch = categoryFilter.length === 0 || categoryFilter.includes(item?.category);
-    const brandMatch = brandFilter.length === 0 || brandFilter.includes(item?.brand);
-    const priceMatch = Number(item.price) >= priceFilter[0] && Number(item.price) <= priceFilter[1];
-    return categoryMatch && brandMatch && priceMatch;
-  });
-
-  // Apply sorting
-  const sortedProducts = [...filteredProducts].sort((a, b) => {
-    if (sortOption === "lowToHigh") {
-      return a.price - b.price;
-    } else if (sortOption === "highToLow") {
-      return b.price - a.price;
-    } else if (sortOption === "newest") {
-      return new Date(b.createdAt) - new Date(a.createdAt);
-    } else {
-      return 0;
-    }
-  });
-
-  // Pagination
-  const productsPerPage = 9;
+  // Pagination state (now managed by server)
   const [currentPage, setCurrentPage] = useState(1);
-  const indexOfLast = currentPage * productsPerPage;
-  const indexOfFirst = indexOfLast - productsPerPage;
-  const currentProducts = sortedProducts.slice(indexOfFirst, indexOfLast);
-  const totalPages = Math.ceil(sortedProducts.length / productsPerPage);
+  const pageSize = 50; // Increased page size for large dataset (6 lakh products)
+
+  // Use categories and brands from API (no need to extract from products)
+  const categories = productCategories || [];
+  const brands = productBrands || [];
+
+  // Debug logging
+  console.log('Product component render:');
+  console.log('- Products:', products);
+  console.log('- Products length:', products?.length || 0);
+  console.log('- Pagination:', pagination);
+  console.log('- Loading:', loading);
+  console.log('- Error:', error);
+
+  // Effect to fetch products when filters, search, or pagination change
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        console.log('Product page: Fetching products with current filters...');
+        
+        const params = {
+          page: currentPage,
+          page_size: pageSize,
+        };
+
+        // Add search if present
+        if (debouncedSearchTerm.trim()) {
+          params.search = debouncedSearchTerm.trim();
+        }
+
+        // Add category filter
+        if (categoryFilter.length > 0) {
+          params.category = categoryFilter;
+        }
+
+        // Add brand filter
+        if (brandFilter.length > 0) {
+          params.brand = brandFilter;
+        }
+
+        // Add price filter
+        if (priceFilter[0] !== 50 || priceFilter[1] !== 7000) {
+          params.min_price = priceFilter[0];
+          params.max_price = priceFilter[1];
+        }
+
+        // Add sorting
+        if (sortOption) {
+          switch (sortOption) {
+            case 'lowToHigh':
+              params.ordering = 'price';
+              break;
+            case 'highToLow':
+              params.ordering = '-price';
+              break;
+            case 'newest':
+              params.ordering = '-created_at';
+              break;
+            default:
+              break;
+          }
+        }
+        
+        await fetchProducts(params);
+        console.log('Product page: Products fetched successfully');
+      } catch (error) {
+        console.error('Error fetching products:', error);
+      }
+    };
+    
+    fetchData();
+  }, [currentPage, debouncedSearchTerm, categoryFilter, brandFilter, priceFilter, sortOption]);
+
+  // Reset to first page when filters change
+  useEffect(() => {
+    if (currentPage !== 1) {
+      setCurrentPage(1);
+    }
+  }, [debouncedSearchTerm, categoryFilter, brandFilter, priceFilter, sortOption]);
+
+  // Show error state if there's an error
+  if (error && !loading) {
+    console.log('Product page: Showing error state');
+    
+    const handleRetry = () => {
+      console.log('Product page: Manual retry triggered');
+      // Clear error and retry with current parameters
+      setError(null);
+      
+      const params = {
+        page: currentPage,
+        page_size: pageSize,
+      };
+
+      // Add search if present
+      if (debouncedSearchTerm.trim()) {
+        params.search = debouncedSearchTerm.trim();
+      }
+
+      // Add category filter
+      if (categoryFilter.length > 0) {
+        params.category = categoryFilter;
+      }
+
+      // Add brand filter
+      if (brandFilter.length > 0) {
+        params.brand = brandFilter;
+      }
+
+      // Add price filter
+      if (priceFilter[0] !== 50 || priceFilter[1] !== 7000) {
+        params.min_price = priceFilter[0];
+        params.max_price = priceFilter[1];
+      }
+
+      // Add sorting
+      if (sortOption) {
+        switch (sortOption) {
+          case 'lowToHigh':
+            params.ordering = 'price';
+            break;
+          case 'highToLow':
+            params.ordering = '-price';
+            break;
+          case 'newest':
+            params.ordering = '-created_at';
+            break;
+          default:
+            break;
+        }
+      }
+      
+      fetchProducts(params);
+    };
+    
+    return (
+      <div className="product-page-wrapper">
+        <Container className="py-5">
+          <Alert variant="danger">
+            <Alert.Heading>Error Loading Products</Alert.Heading>
+            <p>{error}</p>
+            <hr />
+            <div className="d-flex justify-content-between align-items-center">
+              <small className="text-muted">
+                This might be a temporary network issue. Please try again.
+              </small>
+              <div>
+                <button 
+                  className="btn btn-outline-danger me-2"
+                  onClick={handleRetry}
+                >
+                  Try Again
+                </button>
+                <button 
+                  className="btn btn-outline-secondary"
+                  onClick={() => window.location.reload()}
+                >
+                  Refresh Page
+                </button>
+              </div>
+            </div>
+          </Alert>
+        </Container>
+      </div>
+    );
+  }
+
+  // Show loading state
+  if (loading && products.length === 0) {
+    console.log('Product page: Showing loading state');
+    return (
+      <div className="product-page-wrapper">
+        <Container className="py-5">
+          <div className="text-center">
+            <Spinner animation="border" variant="primary" />
+            <p className="mt-3">Loading products...</p>
+          </div>
+        </Container>
+      </div>
+    );
+  }
+
+  // Show empty state if no products are available and not loading
+  if (!loading && products.length === 0) {
+    console.log('Product page: Showing empty state');
+    return (
+      <div className="product-page-wrapper">
+        <Container className="py-5">
+          <div className="text-center">
+            <div className="mb-4">
+              <img src="/Img/empty-cart.png" alt="No products" style={{ width: '200px', height: '200px' }} />
+            </div>
+            <h3 className="mb-3">No Products Found</h3>
+            <p className="text-muted mb-4">
+              {debouncedSearchTerm || categoryFilter.length > 0 || brandFilter.length > 0 
+                ? "No products match your current filters. Try adjusting your search criteria."
+                : "We're working on adding more products. Please check back later."
+              }
+            </p>
+            {(debouncedSearchTerm || categoryFilter.length > 0 || brandFilter.length > 0) && (
+              <button 
+                className="btn btn-primary"
+                onClick={() => {
+                  setSearchTerm("");
+                  setCategoryFilter([]);
+                  setBrandFilter([]);
+                  setPriceFilter([50, 7000]);
+                  setCurrentPage(1);
+                }}
+              >
+                Clear Filters
+              </button>
+            )}
+          </div>
+        </Container>
+      </div>
+    );
+  }
+
+  // Products are already filtered and sorted by the server
+  const currentProducts = products;
 
   const truncateText = (text, wordLimit) => {
     if (!text) return "";
@@ -218,15 +409,16 @@ const Product = () => {
                   <div>
                     {categories.map((cat) => (
                       <Form.Check
-                        key={cat}
+                        key={cat.id || cat.name || cat}
                         type="checkbox"
-                        label={cat}
-                        checked={categoryFilter.includes(cat)}
+                        label={cat.name || cat}
+                        checked={categoryFilter.includes(cat.name || cat)}
                         onChange={(e) => {
+                          const catName = cat.name || cat;
                           if (e.target.checked) {
-                            setCategoryFilter([...categoryFilter, cat]);
+                            setCategoryFilter([...categoryFilter, catName]);
                           } else {
-                            setCategoryFilter(categoryFilter.filter((c) => c !== cat));
+                            setCategoryFilter(categoryFilter.filter((c) => c !== catName));
                           }
                         }}
                       />
@@ -251,15 +443,16 @@ const Product = () => {
                   <div>
                     {brands.map((brand) => (
                       <Form.Check
-                        key={brand}
+                        key={brand.id || brand.name || brand}
                         type="checkbox"
-                        label={brand}
-                        checked={brandFilter.includes(brand)}
+                        label={brand.name || brand}
+                        checked={brandFilter.includes(brand.name || brand)}
                         onChange={(e) => {
+                          const brandName = brand.name || brand;
                           if (e.target.checked) {
-                            setBrandFilter([...brandFilter, brand]);
+                            setBrandFilter([...brandFilter, brandName]);
                           } else {
-                            setBrandFilter(brandFilter.filter((b) => b !== brand));
+                            setBrandFilter(brandFilter.filter((b) => b !== brandName));
                           }
                         }}
                       />
@@ -325,14 +518,28 @@ const Product = () => {
             </div>
           </div>
 
+          {/* Search Bar */}
+          <div className="product-search-bar mb-4">
+            <div className="search-input-wrapper">
+              <FaSearch className="search-icon" />
+              <input 
+                type="text" 
+                placeholder="Search medicines, brands, or categories..."
+                className="search-input"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+          </div>
+
           {/* Enhanced Sort & Filter Bar */}
           <div className="product-controls-bar">
             <div className="product-stats">
               <span className="product-count">
-                <strong>{sortedProducts.length}</strong> products found
+                <strong>{pagination.count}</strong> products found
               </span>
               <span className="product-showing">
-                Showing {indexOfFirst + 1}-{Math.min(indexOfLast, sortedProducts.length)} of {sortedProducts.length}
+                Showing {((currentPage - 1) * pageSize) + 1}-{Math.min(currentPage * pageSize, pagination.count)} of {pagination.count}
               </span>
             </div>
             
@@ -387,7 +594,7 @@ const Product = () => {
                         }}
                         style={{ width: "200px", cursor: "pointer" }}
                       >
-                        <Card.Img variant="top" src={item.image || "/Img/productitem.png"} />
+                        <Card.Img variant="top" src={item.image_url || item.image || "/Img/productitem.png"} />
                       </div>
                     </div>
                     <Card.Body className="ProductCardBody d-flex flex-column">
@@ -401,7 +608,7 @@ const Product = () => {
                           className="fs-6 text-wrap"
                           style={{ color: "#667085", whiteSpace: "normal" }}
                         >
-                          {item.name || item.title}
+                          {item.name}
                         </Card.Title>
 
                         {/* Price visible only on desktop/tablet (md and up) */}
@@ -418,9 +625,21 @@ const Product = () => {
                       <div className="mt-auto">
                         <div className="ProductBtn d-flex">
                           <Link to="/CheckoutPage">
-                            <button className="btn BuyBtn" onClick={() => addToCart(item)}>Buy Now</button>
+                            <button className="btn BuyBtn" onClick={() => addToCart(item, 1)}>Buy Now</button>
                           </Link>
-                          <button className="btn CartToBtn" onClick={() => addToCart(item)}>Add To Cart</button>
+                                <button className={`btn CartToBtn ${isProductInCart(item.id) ? 'added' : ''}`} onClick={() => addToCart(item, 1)} disabled={isProductInCart(item.id)}>
+                                    {isProductInCart(item.id) ? (
+                                        <>
+                                            <FaCheck className="me-2" />
+                                            Added
+                                        </>
+                                    ) : (
+                                        <>
+                                            <FaShoppingCart className="me-2" />
+                                            Add To Cart
+                                        </>
+                                    )}
+                                </button>
                         </div>
                       </div>
                     </Card.Body>
@@ -432,31 +651,46 @@ const Product = () => {
 
           {/* Pagination */}
           <div className="ProductPAgePAgeination d-flex justify-content-center mt-4">
-            <Pagination>
-              <Pagination.Prev
-                disabled={currentPage === 1}
-                onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-              >
-                Previous
-              </Pagination.Prev>
-
-              {[...Array(totalPages).keys()].map((page) => (
-                <Pagination.Item
-                  key={page + 1}
-                  active={page + 1 === currentPage}
-                  onClick={() => setCurrentPage(page + 1)}
+            {pagination.totalPages > 1 && (
+              <Pagination>
+                <Pagination.Prev
+                  disabled={!pagination.hasPrevious || loading}
+                  onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
                 >
-                  {page + 1}
-                </Pagination.Item>
-              ))}
+                  Previous
+                </Pagination.Prev>
 
-              <Pagination.Next
-                disabled={currentPage === totalPages}
-                onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
-              >
-                Next
-              </Pagination.Next>
-            </Pagination>
+                {/* Show page numbers (limit to 10 pages for performance) */}
+                {Array.from({ length: Math.min(pagination.totalPages, 10) }, (_, i) => {
+                  let pageNum;
+                  if (pagination.totalPages <= 10) {
+                    pageNum = i + 1;
+                  } else {
+                    // Show pages around current page
+                    const start = Math.max(1, currentPage - 4);
+                    pageNum = start + i;
+                  }
+                  
+                  return (
+                    <Pagination.Item
+                      key={pageNum}
+                      active={pageNum === currentPage}
+                      onClick={() => setCurrentPage(pageNum)}
+                      disabled={loading}
+                    >
+                      {pageNum}
+                    </Pagination.Item>
+                  );
+                })}
+
+                <Pagination.Next
+                  disabled={!pagination.hasNext || loading}
+                  onClick={() => setCurrentPage((prev) => Math.min(prev + 1, pagination.totalPages))}
+                >
+                  Next
+                </Pagination.Next>
+              </Pagination>
+            )}
           </div>
         </Col>
       </Row>
@@ -465,4 +699,13 @@ const Product = () => {
   );
 };
 
-export default Product;
+// Wrap Product component with error boundary
+const ProductWithErrorBoundary = () => {
+  return (
+    <ProductErrorBoundary>
+      <Product />
+    </ProductErrorBoundary>
+  );
+};
+
+export default ProductWithErrorBoundary;
